@@ -12,6 +12,24 @@ https://semver.org/
 ### Scope
 - Post-v1 maintenance and v2 planning.
 
+### CI and maintenance
+
+- The Version Guard no longer blocks Dependabot: a pull request authored by
+  `dependabot[bot]` that changes only `Cargo.toml` manifests is exempt from
+  the `VERSION.md` bump. Every other pull request, and any Dependabot pull
+  request touching `.rs` or non-manifest `.toml` files, is checked as before.
+  The rule moved to `scripts/version_guard.sh` with a test script that runs
+  in the guard job and in the negative gate.
+- Dependabot now groups only patch releases of non-cryptographic crates.
+  Minor and major updates, and every update to a cryptographic or protocol
+  crate, are opened as individual pull requests so one breaking bump cannot
+  stall the others.
+- Changes under `scripts/` now trigger the full CI gates instead of being
+  treated as documentation-only.
+- Recorded in `AGENTS.md` and `CONTRIBUTING.md` that agents commit under
+  their own identity, never sign off for anyone, and that agent pull requests
+  are squash-merged by the maintainer.
+
 ### Security
 
 - Refreshed the root and fuzz lockfiles and upgraded `libp2p` 0.56 to 0.57,

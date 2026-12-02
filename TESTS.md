@@ -126,6 +126,13 @@ loopback-only and that an explicitly configured external listener is preserved.
 
 *   `tests/planned_cli_flow.rs`: Integration tests invoking the `spex` binary for identity and messaging flows (active in CI/local suites).
 
+### 7. CI gate scripts (`scripts/`)
+
+*   `scripts/version_guard_test.sh`: Fixed-input cases for `scripts/version_guard.sh`, including the negative cases that keep the Dependabot exemption limited to `Cargo.toml` manifests and to the exact `dependabot[bot]` author. Runs in the Version Guard job and in the negative gate.
+*   `scripts/release_gate_negative_test.sh`: Proves that the release gates reject a failing command and an expired advisory exception, and runs the version guard cases.
+
+Run them locally with `bash scripts/version_guard_test.sh` and `bash scripts/release_gate_negative_test.sh`.
+
 ## Pending & Planned Tests
 
 The following areas are identified for future expansion. Existing `planned_*` suites are active and no longer documentation-placeholders.

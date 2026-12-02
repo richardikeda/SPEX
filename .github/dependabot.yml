@@ -1,9 +1,11 @@
 # Dependabot configuration for SPEX.
 # Updates Cargo (Rust) and GitHub Actions dependencies automatically.
-# Opens PRs to the main branch; grouped to reduce PR noise.
+# Opens PRs to the main branch.
 #
-# - Cargo: weekly check for workspace dependency updates.
-# - github-actions: weekly check for action pinning and version bumps.
+# - Cargo: weekly. Patch releases of non-cryptographic crates share one PR.
+#   Every other update gets its own PR, so one breaking bump cannot hold the
+#   rest back, and every cryptographic or protocol crate is reviewed alone.
+# - github-actions: weekly, one grouped PR.
 
 version: 2
 updates:
@@ -15,12 +17,33 @@ updates:
       day: "monday"
       time: "05:00"
       timezone: "UTC"
-    open-pull-requests-limit: 5
-    # Group all Rust dependency bumps into one PR per week to reduce noise.
+    # Minor and major updates are opened one PR per crate, so the limit is
+    # higher than the single-group setup needed.
+    open-pull-requests-limit: 10
     groups:
-      rust-dependencies:
+      # Only patch releases (x.y.Z) are grouped: they are compatible for both
+      # 0.x and 1.x crates. Minor and major updates match no group and are
+      # opened individually. Cargo treats 0.x minor bumps as breaking, and a
+      # single grouped PR mixing them stalled every other update before.
+      rust-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+        # Cryptographic and protocol crates never ride in a grouped PR: each
+        # update is reviewed on its own (CONTRIBUTING.md, security-sensitive
+        # changes). Keep this list aligned with the workspace manifests.
+        exclude-patterns:
+          - "argon2"
+          - "blake3"
+          - "chacha20poly1305"
+          - "ciborium"
+          - "ed25519-dalek"
+          - "libp2p"
+          - "mls-rs*"
+          - "rand"
+          - "rand_core"
+          - "sha2"
     # Label all Dependabot PRs for easy filtering.
     labels:
       - "dependencies"

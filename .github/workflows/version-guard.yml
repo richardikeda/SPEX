@@ -1,7 +1,9 @@
 name: Version Guard
 
-# Validates that VERSION.md is bumped whenever Rust code or Cargo.toml files change.
+# Validates that VERSION.md is bumped whenever Rust code or TOML files change.
 # This enforces the AGENTS.md §3.1 versioning rule on every PR to main.
+# Dependabot pull requests that change only Cargo.toml manifests are exempt,
+# because Dependabot cannot edit VERSION.md.
 # Called from ci-umbrella.yml on pull_request events only.
 
 on:
@@ -24,33 +26,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Self-test the guard logic
+        run: bash scripts/version_guard_test.sh
+
       - name: Verify VERSION.md bumped when code changes
+        env:
+          # Passed through the environment so no event value is interpolated
+          # into the shell script.
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          # Compute diff between base branch and PR head.
-          BASE="origin/${{ github.base_ref }}"
-          HEAD="${{ github.sha }}"
-
-          CHANGED=$(git diff --name-only "$BASE" "$HEAD")
-
-          # Identify code-level changes: .rs files or Cargo.toml manifests.
-          # Excludes: Cargo.lock, .github/ config, and doc-only paths.
-          CODE_CHANGED=$(echo "$CHANGED" \
-            | grep -E '\.(rs|toml)$' \
-            | grep -v '^Cargo\.lock$' \
-            | grep -v '^\.github/' \
-            || true)
-
-          # Count whether VERSION.md was included in the diff.
-          VERSION_CHANGED=$(echo "$CHANGED" | grep -c '^VERSION\.md$' || true)
-
-          if [[ -n "$CODE_CHANGED" ]] && [[ "$VERSION_CHANGED" -eq 0 ]]; then
-            echo "::error file=VERSION.md::VERSION.md must be bumped when code files (.rs / Cargo.toml) change."
-            echo ""
-            echo "Rule: AGENTS.md §3.1 — increment last position (1–99); after 99, increment middle and reset."
-            echo ""
-            echo "Files that triggered this check:"
-            echo "$CODE_CHANGED"
-            exit 1
-          fi
-
-          echo "version-guard: OK (no code change, or VERSION.md was updated)"
+          # The rule and its single Dependabot exemption live in
+          # scripts/version_guard.sh, covered by scripts/version_guard_test.sh.
+          # The diff is captured first so a failing git command stops the job
+          # instead of handing the guard an empty file list.
+          set -euo pipefail
+          changed="$(git diff --name-only "origin/${BASE_REF}" "${HEAD_SHA}")"
+          printf '%s\n' "${changed}" | bash scripts/version_guard.sh "${PR_AUTHOR}"

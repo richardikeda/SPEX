@@ -223,6 +223,13 @@ elas a `main` volta a ficar vermelha ou a matriz nova nasce bloqueada.
 | 9 | Dividir `spex-client/src/lib.rs` em módulos | Problema 13. Refatoração sem mudança de comportamento. | médio |
 | 10 | Reavaliar exceções em 2027-01-01 | Verificar se `mls-rs-crypto-rustcrypto` publicou versão com `crypto-bigint` ≥ 0.7.6 e `curve25519-dalek` ≥ 5.1.0. | pequeno |
 
+Atualização (versão 1.0.34): a demanda 1 foi concluída. O Version Guard foi
+corrigido em vez de removido: PRs do Dependabot que alteram apenas manifestos
+`Cargo.toml` ficam isentos, e o restante da regra continua igual. O Dependabot
+passou a agrupar só atualizações de patch de crates não criptográficos; as
+demais abrem um PR por crate. Os problemas estruturais 1 e 2 da seção 6 ficam
+resolvidos.
+
 ## 8. Ações que só o mantenedor pode fazer
 
 - Revisar e fazer o merge do PR desta revisão (confirma as exceções).
