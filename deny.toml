@@ -10,12 +10,8 @@ version = 2
 # left the dependency graph with the libp2p 0.57 upgrade.
 yanked = "deny"
 # Exceptions mirror .cargo/audit.toml and must have a non-expired row in
-# docs/security-advisory-exceptions.md. Both arrive only through
-# mls-rs-crypto-rustcrypto 0.22.1, which has no release on patched versions.
-ignore = [
-  { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5.5 via p256/p384 in mls-rs-crypto-rustcrypto; SPEX default MLS suite 0x0001 uses Curve25519 only. No compatible upstream release." },
-  { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 via mls-rs-crypto-rustcrypto; the affected AVX-512 backend is compiled only on nightly and SPEX releases build on stable. No compatible upstream release." },
-]
+# docs/security-advisory-exceptions.md. No vulnerability exception is active.
+ignore = []
 
 [bans]
 multiple-versions = "warn"

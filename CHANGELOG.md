@@ -12,6 +12,16 @@ https://semver.org/
 ### Scope
 - Post-v1 maintenance and v2 planning.
 
+### Security
+
+- Upgraded `mls-rs` 0.56 to 0.58 and `mls-rs-crypto-rustcrypto` 0.22 to 0.24.
+  This resolves RUSTSEC-2026-0387 (`crypto-bigint`) and removes the last
+  consumer of `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620). `cargo audit`
+  reports no vulnerability on either lockfile and both advisory exceptions
+  recorded for 1.0.33 are removed. The 1.0.33 entry said no newer upstream
+  release existed; that was wrong, and the exceptions record carries the
+  correction.
+
 ### CI and maintenance
 
 - Pinned the Rust release in `rust-toolchain.toml` (1.100.1). Every workflow
@@ -22,7 +32,7 @@ https://semver.org/
   when an advisory exception expires within 14 days.
 - Documented exception windows: 30 days for vulnerability advisories, 90 days
   for unmaintained-crate notices. The `paste` and `zvariant` notices moved to
-  2027-03-02; the two vulnerability exceptions keep 2027-01-01.
+  2027-03-02.
 - The release documentation gate now requires `CI Gate` in the recorded branch
   protection and rejects a floating `toolchain: stable` in workflows.
 - Shell scripts and the toolchain pin are always checked out with LF.

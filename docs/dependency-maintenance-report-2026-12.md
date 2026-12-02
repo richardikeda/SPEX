@@ -230,6 +230,15 @@ passou a agrupar só atualizações de patch de crates não criptográficos; as
 demais abrem um PR por crate. Os problemas estruturais 1 e 2 da seção 6 ficam
 resolvidos.
 
+Correção (versão 1.0.35): as seções 1, 3 e 4 afirmam que
+`mls-rs-crypto-rustcrypto` 0.22.1 era a versão mais recente e que as duas
+vulnerabilidades restantes dependiam de upstream. Isso estava errado: as
+versões 0.23.0 e 0.24.0 já estavam publicadas, junto com `mls-rs` 0.57 e 0.58.
+Com `mls-rs` 0.58 e `mls-rs-crypto-rustcrypto` 0.24 o `cargo audit` não reporta
+nenhuma vulnerabilidade e as duas exceções foram removidas. A demanda 10
+(reavaliar exceções em 2027-01-01) deixa de existir; restam só os avisos de
+crate sem manutenção, com validade até 2027-03-02.
+
 Atualização (versão 1.0.35): o toolchain do CI foi fixado em
 `rust-toolchain.toml` (problema 15), a execução semanal passou a abrir uma
 issue quando falha ou quando uma exceção vence em até 14 dias (problema 3), e
