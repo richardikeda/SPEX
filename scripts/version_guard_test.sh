@@ -37,12 +37,15 @@ expect pass "lockfile only" "someone" 'Cargo.lock\nfuzz/Cargo.lock\n'
 # Dependabot exemption: manifests only.
 expect pass "dependabot manifests and lockfile" 'dependabot[bot]' 'spex-core/Cargo.toml\ncrates/spex-mls/Cargo.toml\nCargo.lock\n'
 expect pass "dependabot root manifest" 'dependabot[bot]' 'Cargo.toml\nCargo.lock\n'
+expect pass "dependabot toolchain pin" 'dependabot[bot]' 'rust-toolchain.toml\n'
 
 # Negative cases: the exemption must not widen.
 expect fail "dependabot with rust source" 'dependabot[bot]' 'spex-core/Cargo.toml\nspex-core/src/pow.rs\n'
 expect fail "dependabot with policy toml" 'dependabot[bot]' 'spex-core/Cargo.toml\ndeny.toml\n'
 expect fail "dependabot with audit exceptions" 'dependabot[bot]' '.cargo/audit.toml\n'
 expect fail "manifest look-alike file name" 'dependabot[bot]' 'crates/spex-cli/NotCargo.toml\n'
+expect fail "toolchain pin outside the root" 'dependabot[bot]' 'fuzz/rust-toolchain.toml\n'
+expect fail "toolchain pin, human author" 'someone' 'rust-toolchain.toml\n'
 expect fail "author without bot suffix" 'dependabot' 'spex-core/Cargo.toml\n'
 expect fail "author with extra suffix" 'dependabot[bot]x' 'spex-core/Cargo.toml\n'
 expect fail "author with different case" 'Dependabot[bot]' 'spex-core/Cargo.toml\n'

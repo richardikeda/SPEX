@@ -31,10 +31,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Read pinned Rust toolchain
+        id: rust-pin
+        shell: bash
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
-          toolchain: stable
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
+          components: rustfmt, clippy
 
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
@@ -104,10 +110,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Read pinned Rust toolchain
+        id: rust-pin
+        shell: bash
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Install Rust (fmt + clippy)
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
-          toolchain: stable
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
           components: rustfmt, clippy
 
       - name: Cache Rust build artifacts
@@ -160,10 +171,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Read pinned Rust toolchain
+        id: rust-pin
+        shell: bash
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Install Rust (stable)
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
-          toolchain: stable
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
+          components: rustfmt, clippy
 
       - name: Install Rust (nightly — required for cargo-fuzz)
         uses: dtolnay/rust-toolchain@4fd1da8b0805d2d2e936788875a7d65dbd677dc2 # nightly
@@ -219,10 +236,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Read pinned Rust toolchain
+        id: rust-pin
+        shell: bash
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
-          toolchain: stable
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
+          components: rustfmt, clippy
 
       # rust-cache also caches ~/.cargo/bin, so cargo-audit and cargo-deny are
       # restored on subsequent runs without recompilation.

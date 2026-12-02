@@ -230,6 +230,13 @@ passou a agrupar só atualizações de patch de crates não criptográficos; as
 demais abrem um PR por crate. Os problemas estruturais 1 e 2 da seção 6 ficam
 resolvidos.
 
+Atualização (versão 1.0.35): o toolchain do CI foi fixado em
+`rust-toolchain.toml` (problema 15), a execução semanal passou a abrir uma
+issue quando falha ou quando uma exceção vence em até 14 dias (problema 3), e
+as janelas de exceção foram documentadas (30 dias para vulnerabilidade, 90 para
+aviso de crate sem manutenção). O MSRV e `[workspace.dependencies]` da demanda
+6 continuam pendentes.
+
 ## 8. Ações que só o mantenedor pode fazer
 
 - Revisar e fazer o merge do PR desta revisão (confirma as exceções).

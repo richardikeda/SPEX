@@ -131,7 +131,9 @@ loopback-only and that an explicitly configured external listener is preserved.
 *   `scripts/version_guard_test.sh`: Fixed-input cases for `scripts/version_guard.sh`, including the negative cases that keep the Dependabot exemption limited to `Cargo.toml` manifests and to the exact `dependabot[bot]` author. Runs in the Version Guard job and in the negative gate.
 *   `scripts/release_gate_negative_test.sh`: Proves that the release gates reject a failing command and an expired advisory exception, and runs the version guard cases.
 
-Run them locally with `bash scripts/version_guard_test.sh` and `bash scripts/release_gate_negative_test.sh`.
+*   `scripts/ci_scripts_test.sh`: Fixed-input cases for `scripts/pinned_toolchain.sh` (floating channels such as `stable` are rejected) and `scripts/scheduled_report.sh` (failed runs and exceptions close to expiry are reported; a clean run stays silent). Runs in the negative gate.
+
+Run them locally with `bash scripts/version_guard_test.sh`, `bash scripts/ci_scripts_test.sh` and `bash scripts/release_gate_negative_test.sh`.
 
 ## Pending & Planned Tests
 

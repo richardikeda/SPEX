@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell scripts and the toolchain pin are read by bash on every CI runner,
+# including Windows, so they must never be checked out with CRLF.
+*.sh text eol=lf
+rust-toolchain.toml text eol=lf

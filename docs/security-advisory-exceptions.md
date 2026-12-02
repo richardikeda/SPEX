@@ -15,8 +15,8 @@ All architecture and behavior described in this document must remain aligned wit
 | --- | --- | --- | --- | --- |
 | RUSTSEC-2026-0387 | `crypto-bigint` 0.5.5 | Timing variability in constant-time arithmetic. Reached only through `p256`/`p384` in `mls-rs-crypto-rustcrypto` 0.22.1. The SPEX client creates threads with MLS suite `0x0001` (X25519/Ed25519), which does not execute P-256 or P-384 arithmetic. | Requested with the 2026-12-02 dependency refresh under the maintainer's task approval; merging that pull request is the maintainer's confirmation. | 2027-01-01 |
 | RUSTSEC-2026-0620 | `curve25519-dalek` 4.1.3 | Incorrect scalar multiplication in the AVX-512 backend. In 4.0.0-4.1.3 that backend is compiled only by a nightly toolchain. SPEX release and CI test builds use stable. Reached only through `ed25519-dalek` 2.2.0 and `x25519-dalek` 2.0.1 in `mls-rs-crypto-rustcrypto` 0.22.1; SPEX's own signatures use patched `curve25519-dalek` 5.1.0. | Requested with the 2026-12-02 dependency refresh under the maintainer's task approval; merging that pull request is the maintainer's confirmation. | 2027-01-01 |
-| RUSTSEC-2024-0436 | `paste` 1.0.15 | Unmaintained (no vulnerability reported). Transitive in the Linux `libp2p-tcp` interface-discovery graph through `if-watch` and `netlink-packet-core`. | Carried forward with the 2026-12-02 refresh after the prior approval expired on 2026-09-22; confirmation as above. | 2027-01-01 |
-| RUSTSEC-2026-0370 / RUSTSEC-2026-0371 / RUSTSEC-2026-0372 | `zvariant` 5.15.1, `zbus_names` 4.3.5, `zvariant_derive` 5.15.1 | Unmaintained as standalone crates (merged into `zbus` 6; no vulnerability reported). Transitive through `keyring` 4.2.0 on Linux for the Secret Service state-key backend. | Requested with the 2026-12-02 dependency refresh; confirmation as above. | 2027-01-01 |
+| RUSTSEC-2024-0436 | `paste` 1.0.15 | Unmaintained (no vulnerability reported). Transitive in the Linux `libp2p-tcp` interface-discovery graph through `if-watch` and `netlink-packet-core`. | Carried forward with the 2026-12-02 refresh after the prior approval expired on 2026-09-22; confirmation as above. | 2027-03-02 |
+| RUSTSEC-2026-0370 / RUSTSEC-2026-0371 / RUSTSEC-2026-0372 | `zvariant` 5.15.1, `zbus_names` 4.3.5, `zvariant_derive` 5.15.1 | Unmaintained as standalone crates (merged into `zbus` 6; no vulnerability reported). Transitive through `keyring` 4.2.0 on Linux for the Secret Service state-key backend. | Requested with the 2026-12-02 dependency refresh; confirmation as above. | 2027-03-02 |
 
 Only the first two rows suppress a failing gate: their IDs are listed in
 `.cargo/audit.toml` and `deny.toml`. The unmaintained rows are warnings in
@@ -46,6 +46,15 @@ Only the first two rows suppress a failing gate: their IDs are listed in
   never released.
 - `hickory-proto` now resolves 0.26.4, `yamux` resolves only 0.14.1, and
   `tls_codec`, `x509-cert`, and `core2` left both lockfiles.
+
+## Exception Windows
+
+- A vulnerability advisory is excepted for at most 30 days at a time, whatever
+  its reachability, so it is re-examined every month.
+- An informational notice with no reported vulnerability (unmaintained crate)
+  is excepted for at most 90 days at a time.
+- The weekly CI run opens a tracking issue when an exception expires within
+  14 days, and the release documentation gate fails the day after expiry.
 
 ## Controls and Removal Condition
 

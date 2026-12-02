@@ -31,4 +31,8 @@ fi
 # Dependabot exemption must stay limited to Cargo.toml manifests.
 bash scripts/version_guard_test.sh >/dev/null
 
+# The toolchain pin must reject floating channels, and the weekly report must
+# flag failed runs and exceptions close to expiry.
+bash scripts/ci_scripts_test.sh >/dev/null
+
 echo "negative gate check passed (detected failure status=$status)"

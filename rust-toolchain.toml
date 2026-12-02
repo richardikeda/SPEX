@@ -1,0 +1,9 @@
+# Pinned Rust toolchain for SPEX.
+#
+# CI and local builds use exactly this release, so a new compiler or Clippy
+# lint cannot break `main` without a change to this file. Raise the version in
+# its own pull request; CI then shows any new lint before it reaches `main`.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

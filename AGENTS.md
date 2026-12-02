@@ -48,8 +48,8 @@ If a task conflicts with these principles, the agent must stop and report.
 - Increment VERSION.md for every executed task.
 - CI enforces this on pull requests that change `.rs` or `.toml` files
   (`scripts/version_guard.sh`). The only exemption is a Dependabot pull request
-  that changes nothing but `Cargo.toml` manifests; the next executed task
-  carries the version bump.
+  that changes nothing but `Cargo.toml` manifests or the `rust-toolchain.toml`
+  pin; the next executed task carries the version bump.
 - Rule:
   - Increment last position from 1 to 99.
   - After 99, increment middle position by 1 and reset last position to 0.

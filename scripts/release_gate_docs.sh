@@ -14,6 +14,9 @@ required_files=(
   "docs/security-advisory-exceptions.md"
   ".github/branch-protection/main.json"
   "scripts/check_advisory_exception_expiry.sh"
+  "scripts/pinned_toolchain.sh"
+  "scripts/version_guard.sh"
+  "rust-toolchain.toml"
 )
 
 for file in "${required_files[@]}"; do
@@ -82,6 +85,29 @@ fi
 
 if ! grep -Eq 'Version Guard / version-bump-required' .github/branch-protection/main.json; then
   echo "branch protection must require the version guard status check" >&2
+  exit 1
+fi
+
+# The CI Gate aggregates every job result; without it a failing test job does
+# not block a merge.
+if ! grep -Eq '"CI Gate"' .github/branch-protection/main.json; then
+  echo "branch protection must require the CI Gate status check" >&2
+  exit 1
+fi
+
+# CI must build with the exact release pinned in rust-toolchain.toml. A literal
+# floating "stable" input would let a new compiler release change CI results
+# without a commit.
+bash scripts/pinned_toolchain.sh >/dev/null
+floating_toolchain="$(grep -RInE '^[[:space:]]*toolchain:[[:space:]]*stable[[:space:]]*$' .github/workflows \
+  | grep -v 'rust\.yml' || true)"
+if [[ -n "$floating_toolchain" ]]; then
+  echo "workflows must install the pinned toolchain, not floating stable:" >&2
+  echo "$floating_toolchain" >&2
+  exit 1
+fi
+if ! grep -q 'scripts/pinned_toolchain.sh' .github/workflows/rust.yml; then
+  echo "rust.yml must resolve its stable rows through scripts/pinned_toolchain.sh" >&2
   exit 1
 fi
 

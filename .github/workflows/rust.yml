@@ -24,7 +24,8 @@ jobs:
           - os: ubuntu-24.04
             toolchain: stable
             run_tests: true
-          # Beta: catches regressions before they land in stable.
+          # Beta: early warning for lints and regressions in upcoming releases,
+          # before the pinned version is raised.
           - os: ubuntu-24.04
             toolchain: beta
             run_tests: false
@@ -41,10 +42,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # "stable" in the matrix means the release pinned in rust-toolchain.toml,
+      # so a new compiler release cannot change CI results without a commit.
+      # Any other value (beta) is used as-is. RUSTUP_TOOLCHAIN makes the choice
+      # explicit for every later step and overrides the pin file for beta.
+      - name: Resolve Rust toolchain (${{ matrix.toolchain }})
+        id: rust-pin
+        shell: bash
+        env:
+          MATRIX_TOOLCHAIN: ${{ matrix.toolchain }}
+        run: |
+          if [[ "${MATRIX_TOOLCHAIN}" == "stable" ]]; then
+            channel="$(bash scripts/pinned_toolchain.sh)"
+          else
+            channel="${MATRIX_TOOLCHAIN}"
+          fi
+          echo "channel=${channel}" >> "$GITHUB_OUTPUT"
+          echo "RUSTUP_TOOLCHAIN=${channel}" >> "$GITHUB_ENV"
+
       - name: Install Rust toolchain (${{ matrix.toolchain }})
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
-          toolchain: ${{ matrix.toolchain }}
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
+          components: rustfmt, clippy
 
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2

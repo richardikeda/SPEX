@@ -14,6 +14,18 @@ https://semver.org/
 
 ### CI and maintenance
 
+- Pinned the Rust release in `rust-toolchain.toml` (1.100.1). Every workflow
+  installs that exact release instead of floating `stable`, so a new compiler
+  or Clippy lint can no longer break `main` without a commit. The beta row
+  stays as an early warning, and Dependabot proposes toolchain updates.
+- The weekly CI run now opens or updates a tracking issue when it fails or
+  when an advisory exception expires within 14 days.
+- Documented exception windows: 30 days for vulnerability advisories, 90 days
+  for unmaintained-crate notices. The `paste` and `zvariant` notices moved to
+  2027-03-02; the two vulnerability exceptions keep 2027-01-01.
+- The release documentation gate now requires `CI Gate` in the recorded branch
+  protection and rejects a floating `toolchain: stable` in workflows.
+- Shell scripts and the toolchain pin are always checked out with LF.
 - The Version Guard no longer blocks Dependabot: a pull request authored by
   `dependabot[bot]` that changes only `Cargo.toml` manifests is exempt from
   the `VERSION.md` bump. Every other pull request, and any Dependabot pull
