@@ -24,6 +24,13 @@ https://semver.org/
 
 ### CI and maintenance
 
+- Compiled `argon2` and `blake2` with optimizations in development and test
+  builds. The PoW tests ran about ten times slower unoptimized and set the
+  length of the CI test run; the sum of test run times fell from 166.6 to 69.7
+  seconds locally. Release builds and Argon2id output are unchanged.
+- CodeQL no longer analyzes the `fuzz/` workspace, which made the extractor
+  load every dependency twice, and its job now installs the pinned toolchain
+  and caches the crate registry.
 - Reduced the per-pull-request CI. The Ubuntu beta row is removed. The
   all-features test run covers `spex-core` only, the one crate whose compiled
   code changes with a feature, instead of repeating the whole workspace on

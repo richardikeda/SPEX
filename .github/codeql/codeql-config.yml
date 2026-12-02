@@ -1,0 +1,10 @@
+# CodeQL configuration for SPEX.
+#
+# The fuzz workspace is excluded: it is a second Cargo workspace with its own
+# lockfile, so the extractor loaded every dependency twice, and its targets are
+# test harnesses that are never released. The protocol crates the harnesses
+# call are analyzed through the root workspace.
+name: spex-codeql
+
+paths-ignore:
+  - fuzz

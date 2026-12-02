@@ -246,6 +246,27 @@ fail-fast so flaky security failures cannot be hidden and independent failures
 remain visible. JUnit reports for both feature configurations are retained as
 GitHub Actions artifacts for 14 days.
 
+### Optimized Argon2id in development and test builds
+
+Argon2id dominates test time when it is compiled without optimizations. On the
+CI runner two PoW tests in `spex-bridge` took about 80 seconds each and set the
+length of the whole test run. `profile.dev.package.argon2` and
+`profile.dev.package.blake2` now use `opt-level = 3`; no other package changes.
+
+Measured locally on Linux x86_64 with Rust 1.100.1, same machine, warm build:
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| `spex-bridge` `abuse_concurrency` | 36.0 s | 3.2 s |
+| `spex-core` `pow` and `dependency_upgrade_kat` | 11.3 s | 1.0 s |
+| Sum of all test-binary run times, default features | 166.6 s | 69.7 s |
+
+Of the remaining 69.7 seconds, 50.7 are the two `spex-transport` P2P manifest
+binaries, which wait on fixed network timeouts by design. Recompiling the two
+optimized dependencies took about 5 seconds. Overflow checks and debug
+assertions stay enabled for them, release builds are unaffected, and the
+Argon2id known-answer test confirms the output bytes are unchanged.
+
 ### Development profile and disk use
 
 Cargo's full development debug information produced very large Windows PDB,

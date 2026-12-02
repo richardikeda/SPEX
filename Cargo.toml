@@ -21,3 +21,14 @@ readme = "README.md"
 # object footprint observed for the workspace on Windows. The test profile
 # inherits this setting from dev.
 debug = "line-tables-only"
+
+# Argon2id (PoW and state-key derivation) dominates test time when built
+# without optimizations: the PoW tests ran about ten times slower. Only these
+# two dependencies are optimized in dev and test builds; workspace crates keep
+# their debug settings, and overflow checks and debug assertions stay enabled.
+# Release builds are unaffected.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
