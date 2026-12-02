@@ -63,6 +63,11 @@ Contributions that weaken security guarantees are not accepted.
   release, so local and CI lint results match.
 - cargo
 
+The minimum supported Rust version is declared as `rust-version` in the root
+`Cargo.toml` and inherited by every crate. Dependency versions are declared
+once in `[workspace.dependencies]`; a crate adds a dependency with
+`name.workspace = true` and lists only the features it needs.
+
 ### Build & Test
 
 ```bash

@@ -1,12 +1,12 @@
 [package]
 name = "spex-cli"
 version = "0.1.0"
-edition = "2021"
-license = "MPL-2.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 description = "Reference command-line interface for SPEX operational and integration flows."
-repository = "https://github.com/richardikeda/SPEX"
-homepage = "https://github.com/richardikeda/SPEX"
-readme = "../../README.md"
+repository.workspace = true
+readme.workspace = true
 keywords = ["protocol", "security", "cli", "messaging", "mls"]
 categories = ["command-line-utilities", "cryptography", "network-programming"]
 
@@ -15,23 +15,20 @@ name = "spex"
 path = "main.rs"
 
 [dependencies]
-base64 = "0.23"
-clap = { version = "4.6", features = ["derive"] }
-hex = "0.4"
-libp2p = { version = "0.57", default-features = false, features = ["gossipsub", "identify", "kad", "macros", "noise", "tcp", "tokio", "yamux"] }
-serde_json = "1.0"
-tokio = { version = "1.52", features = ["rt-multi-thread", "macros"] }
+base64.workspace = true
+clap = { workspace = true, features = ["derive"] }
+hex.workspace = true
+libp2p = { workspace = true, features = ["gossipsub", "identify", "kad", "macros", "noise", "tcp", "tokio", "yamux"] }
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
-spex-client = { version = "0.1.0", path = "../spex-client" }
-spex-core = { version = "0.1.1", path = "../../spex-core" }
-spex-transport = { version = "0.1.0", path = "../spex-transport" }
-spex-bridge = { version = "0.1.0", path = "../spex-bridge" }
+spex-client.workspace = true
+spex-core.workspace = true
+spex-transport.workspace = true
+spex-bridge.workspace = true
 
 [dev-dependencies]
-axum = { version = "0.8", default-features = false, features = [
-  "http1",
-  "tokio",
-] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-tempfile = "3"
-tokio = { version = "1.52", features = ["rt-multi-thread", "macros", "net"] }
+axum = { workspace = true, features = ["http1", "tokio"] }
+reqwest = { workspace = true, features = ["json", "rustls"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net"] }

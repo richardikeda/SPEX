@@ -1,38 +1,31 @@
 [package]
 name = "spex-bridge"
 version = "0.1.0"
-edition = "2021"
-license = "MPL-2.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 description = "HTTP bridge relay for SPEX with explicit validation and abuse controls."
-repository = "https://github.com/richardikeda/SPEX"
-homepage = "https://github.com/richardikeda/SPEX"
-readme = "../../README.md"
+repository.workspace = true
+readme.workspace = true
 keywords = ["protocol", "security", "bridge", "http", "messaging"]
 categories = ["network-programming", "web-programming::http-server", "cryptography"]
 
 [dependencies]
-axum = { version = "0.8", default-features = false, features = [
-  "http1",
-  "json",
-  "query",
-  "tokio",
-] }
-base64 = "0.23"
-ed25519-dalek = "3.0"
-hex = "0.4"
-rusqlite = { version = "0.43", features = ["bundled"] }
-parking_lot = "0.13"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-thiserror = "2"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-criterion = { version = "0.8", optional = true, default-features = false, features = [
-  "cargo_bench_support",
-] }
+axum = { workspace = true, features = ["http1", "json", "query", "tokio"] }
+base64.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+rusqlite = { workspace = true, features = ["bundled"] }
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+criterion = { workspace = true, optional = true, features = ["cargo_bench_support"] }
 
-spex-core = { version = "0.1.1", path = "../../spex-core" }
+spex-core.workspace = true
 
 [features]
 default = []
@@ -44,10 +37,10 @@ harness = false
 required-features = ["benchmarks"]
 
 [dev-dependencies]
-proptest = "1"
-ed25519-dalek = "3.0"
-ciborium = "0.2"
-spex-mls = { version = "0.1.0", path = "../spex-mls" }
-spex-transport = { version = "0.1.0", path = "../spex-transport" }
-tempfile = "3"
-tower = "0.5"
+proptest.workspace = true
+ed25519-dalek.workspace = true
+ciborium.workspace = true
+spex-mls.workspace = true
+spex-transport.workspace = true
+tempfile.workspace = true
+tower.workspace = true
