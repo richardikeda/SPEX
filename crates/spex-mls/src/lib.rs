@@ -153,7 +153,11 @@ pub struct Group {
 
 impl Group {
     /// Creates a new MLS group from the provided configuration.
+    ///
+    /// The cipher suite must be on the SPEX allowlist; any other identifier is
+    /// rejected before group state is built.
     pub fn create(config: GroupConfig) -> Result<Self, MlsError> {
+        ensure_allowed_ciphersuite(config.proto_suite).map_err(MlsError::UnsupportedCipherSuite)?;
         let hash_id = hash_id_from_u16(config.cfg_hash_id)?;
         let mut context = GroupContext {
             proto_suite: config.proto_suite,
@@ -186,6 +190,11 @@ impl Group {
                 expected_epoch: self.epoch + 1,
                 received_epoch: commit.epoch,
             }));
+        }
+        // A commit may not move the group to a cipher suite outside the
+        // allowlist. The check runs before any field of the group is changed.
+        if let Some(proto_suite) = commit.proto_suite {
+            ensure_allowed_ciphersuite(proto_suite).map_err(MlsError::UnsupportedCipherSuite)?;
         }
         if let Some(proto_suite) = commit.proto_suite {
             self.context.proto_suite = proto_suite;
@@ -506,6 +515,7 @@ pub struct ExternalCommit {
 #[derive(Debug)]
 pub enum MlsError {
     UnsupportedHashId(u16),
+    UnsupportedCipherSuite(u16),
     Validation(ValidationError),
     UnknownMember(String),
     Encryption,
@@ -519,6 +529,7 @@ impl fmt::Display for MlsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::UnsupportedHashId(value) => write!(f, "unsupported hash id: {value}"),
+            Self::UnsupportedCipherSuite(value) => write!(f, "unsupported cipher suite: {value}"),
             Self::Validation(err) => write!(f, "validation error: {err:?}"),
             Self::UnknownMember(member) => write!(f, "unknown member: {member}"),
             Self::Encryption => write!(f, "encryption error"),
@@ -1125,11 +1136,39 @@ fn protocol_version_from_proto_suite(
     }
 }
 
+/// MLS cipher suites that SPEX accepts.
+///
+/// The list is explicit on purpose: a suite must be reviewed for SPEX before a
+/// group may use it, even when the crypto provider implements it, so a provider
+/// upgrade can never widen what SPEX accepts. `0x0001` is
+/// `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` (RFC 9420), the only suite
+/// SPEX clients create.
+pub const ALLOWED_CIPHERSUITE_IDS: &[u16] = &[0x0001];
+
+/// Returns true when the cipher suite identifier is on the SPEX allowlist.
+pub fn is_allowed_ciphersuite(ciphersuite_id: u16) -> bool {
+    ALLOWED_CIPHERSUITE_IDS.contains(&ciphersuite_id)
+}
+
+/// Checks a protocol suite against the allowlist and returns the rejected
+/// identifier on failure, so each caller can wrap it in its own error type.
+fn ensure_allowed_ciphersuite(proto_suite: ProtoSuite) -> Result<(), u16> {
+    if is_allowed_ciphersuite(proto_suite.ciphersuite_id) {
+        Ok(())
+    } else {
+        Err(proto_suite.ciphersuite_id)
+    }
+}
+
 /// Converts a SPEX protocol suite into a supported MLS cipher suite.
+///
+/// The identifier must be on the SPEX allowlist and implemented by the crypto
+/// provider; either failure yields `UnsupportedCipherSuite`.
 fn cipher_suite_from_proto_suite(
     proto_suite: ProtoSuite,
     crypto: &RustCryptoProvider,
 ) -> Result<CipherSuite, MlsRsError> {
+    ensure_allowed_ciphersuite(proto_suite).map_err(MlsRsError::UnsupportedCipherSuite)?;
     let cipher_suite = CipherSuite::new(proto_suite.ciphersuite_id);
     if crypto.supported_cipher_suites().contains(&cipher_suite) {
         Ok(cipher_suite)

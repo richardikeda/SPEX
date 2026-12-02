@@ -33,7 +33,7 @@ fn tv3_group_context_commit_rebuilds_extensions() {
     let initial_suite = ProtoSuite {
         major: 1,
         minor: 0,
-        ciphersuite_id: 2,
+        ciphersuite_id: 1,
     };
     let initial_cfg_hash = vec![0xAA; 32];
     let config = GroupConfig::new(initial_suite, 1, 1, initial_cfg_hash);
