@@ -25,9 +25,13 @@ português; os documentos normativos continuam em inglês.
 - As três vulnerabilidades que estavam em caminho ativo foram eliminadas do
   código do próprio SPEX: `libp2p-gossipsub`, SQLite embutido no bridge e
   `curve25519-dalek` no caminho de assinatura.
-- Dez dependências diretas subiram de versão maior. Nenhuma linha de código de
-  produção foi alterada; um teste foi ajustado e cinco testes novos fixam os
+- Nove dependências diretas subiram de versão maior sem exigir mudança de
+  código de produção; um teste foi ajustado e cinco testes novos fixam os
   bytes de Ed25519, Argon2id e do arquivo de estado cifrado.
+- Uma única alteração de produção foi necessária, sem relação com as
+  dependências: o Rust 1.100 passou a rejeitar um mapeamento de erro
+  inalcançável em `crates/spex-transport/src/p2p.rs`, e isso já quebrava o
+  gate de qualidade na `main` (ver seção 2.5).
 - `chacha20poly1305` 0.11 **não** foi aplicado: exige mudar seis pontos de
   código AEAD de produção, o que estava fora do escopo aprovado.
 - As seis atualizações de GitHub Actions do PR 171 do Dependabot foram
@@ -94,6 +98,17 @@ revisão.
   para o Yamux atual. As verificações são as mesmas.
 - `docs/security-advisory-exceptions.md`: tabela reescrita (ver seção 4).
 
+### 2.5 Correção de lint do Rust 1.100
+
+O CI instala o `stable` mais recente (1.100.1 nesta data). Essa versão acusa
+`unreachable call` em `build_swarm`: `with_behaviour` devolve
+`Result<_, Infallible>` e o código mapeava um erro que não pode existir. Com
+`-D warnings` o job "Docs and quality gates" falhava, na `main` e neste PR.
+
+A correção troca `.map_err(...)?` por `.unwrap_or_else(|never| match never {})`.
+O comportamento é o mesmo; se o libp2p tornar essa etapa falível, o `match`
+vazio deixa de compilar em vez de esconder o erro.
+
 ## 3. O que não foi atualizado
 
 | Item | Disponível | Motivo |
@@ -134,13 +149,14 @@ supply chain voltará a falhar para aquele advisory.
 
 ## 5. Validação executada
 
-Executado localmente em Linux x86_64 com Rust 1.97.0 (stable), sobre a árvore
-final:
+Executado localmente em Linux x86_64, sobre a árvore final. A primeira rodada
+usou Rust 1.97.0; depois da falha no CI, clippy, doc e a suíte
+`--all-features` foram repetidos com Rust 1.100.1, a versão do CI:
 
 | Verificação | Resultado |
 | --- | --- |
 | `cargo test --workspace --locked` (inclui doctests) | 219 aprovados, 0 falhas (214 antes + 5 novos) |
-| `cargo test --workspace --locked --all-features` | 220 aprovados, 0 falhas |
+| `cargo test --workspace --locked --all-features` | 220 aprovados, 0 falhas (em 1.97.0 e em 1.100.1) |
 | `cargo fmt --all -- --check` | passou |
 | `cargo clippy --workspace --locked --all-targets --all-features -- -D warnings` | passou |
 | `cargo doc --workspace --no-deps --all-features` com `-D warnings` | passou |
@@ -185,6 +201,7 @@ Nenhum destes foi alterado nesta revisão. Estão em ordem de impacto.
 | 12 | Tags incompletas | No remoto: v1.0.2–v1.0.4, v1.0.23, v1.0.24. | `TODO.md` TASK 1 continua aberta. |
 | 13 | `spex-client/src/lib.rs` com 2.697 linhas | | Revisão de segurança difícil; estado, cifra, transporte e fluxo no mesmo arquivo. |
 | 14 | Issues 162, 163 e 164 obsoletas | Apontam para os PRs 152, 160 e 161, fechados sem merge. | |
+| 15 | Toolchain flutuante no CI | Os workflows instalam `stable` sem fixar versão; não há `rust-toolchain.toml`. | Um lint novo do compilador quebra a `main` sem nenhuma mudança no repositório, como ocorreu com o Rust 1.100. |
 
 ## 7. Próximas demandas
 
@@ -195,12 +212,12 @@ elas a `main` volta a ficar vermelha ou a matriz nova nasce bloqueada.
 
 | Ordem | Demanda | Por quê | Tamanho |
 | --- | --- | --- | --- |
-| 1 | Destravar o Dependabot: grupos separados (patch/minor; maiores; crates criptográficos isolados) e regra do Version Guard para PRs do Dependabot | Problemas 1 e 2. Decisão sua: o guard pode dispensar PRs que só mudam versões de dependência, ou um workflow pode subir `VERSION.md` neles. | pequeno |
+| 1 | Destravar o Dependabot: grupos separados (patch/minor; maiores; crates criptográficos isolados) e remover ou corrigir o Version Guard | Problemas 1 e 2. Em 2026-12-02 o mantenedor indicou que o guard pode ser removido ou corrigido numa próxima tarefa, junto com outras travas desnecessárias, sem quebrar o que funciona. Remover exige ajustar `AGENTS.md` §3.1, `.github/branch-protection/main.json` e `scripts/release_gate_docs.sh`, que hoje exigem o guard. | pequeno |
 | 2 | Lista explícita de suítes MLS aceitas em `spex-mls` | Problema 5. Mudança de validação (mais restritiva); precisa de teste negativo e atualização de `docs/wire-format.md`. | pequeno |
 | 3 | Migrar `chacha20poly1305` para 0.11 | Seis pontos AEAD; exige teste de resposta conhecida para a cifra de mensagem MLS antes da troca. | pequeno |
 | 4 | Ligar alertas do Dependabot e criar aviso de vencimento de exceção (issue automática sete dias antes) | Problemas 3 e 4. O primeiro é uma opção em Settings → Code security. | pequeno |
 | 5 | **Feature: matriz de CI completa em Windows e macOS** | Item do roadmap; resolve o problema 6. Pré-requisito: confirmar que a suíte passa nesses sistemas (backends de `keyring` diferem). | médio |
-| 6 | `[workspace.dependencies]` e `rust-version` | Problemas 7 e 8. Mecânico. | pequeno |
+| 6 | `[workspace.dependencies]`, `rust-version` e `rust-toolchain.toml` com versão fixa (atualizada pelo Dependabot ou manualmente) | Problemas 7, 8 e 15. Mecânico. | pequeno |
 | 7 | `#![forbid(unsafe_code)]` nos quatro crates restantes | Problema 9. Falha de compilação indica onde há `unsafe`. | pequeno |
 | 8 | Limpeza: arquivos `.txt` da raiz, `TODO.md`, relatório duplicado, issues 162–164, tags | Problemas 10, 11, 12 e 14. | pequeno |
 | 9 | Dividir `spex-client/src/lib.rs` em módulos | Problema 13. Refatoração sem mudança de comportamento. | médio |

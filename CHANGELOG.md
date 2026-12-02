@@ -24,7 +24,7 @@ https://semver.org/
   vulnerabilities plus four unmaintained warnings.
 - Upgraded `mls-rs` 0.55 to 0.56, `argon2` 0.5 to 0.6, `reqwest` 0.12 to 0.13,
   `base64` 0.22 to 0.23, `parking_lot` 0.12 to 0.13, and `dirs` 6 to 7 with no
-  production source change. `chacha20poly1305` stays on 0.10 because 0.11
+  production source change for the upgrades themselves. `chacha20poly1305` stays on 0.10 because 0.11
   deprecates the key and nonce constructors used at six AEAD call sites.
 - Added known-answer tests that pin Ed25519 (RFC 8032) and Argon2id PoW output
   bytes and that load an encrypted state file written before the upgrade, so
@@ -38,6 +38,10 @@ https://semver.org/
 - Returned `yanked` to `deny` in `deny.toml` and made `.cargo/audit.toml` the
   only `cargo audit` exception list; the supply-chain workflow no longer
   passes inline `--ignore` flags.
+- Replaced an unreachable error mapping on the infallible libp2p
+  `with_behaviour` step with an exhaustive empty match. Rust 1.100 rejects the
+  old form under `-D warnings`, which was failing the quality gate on `main`.
+  Runtime behavior is unchanged.
 - Updated the pinned GitHub Actions SHAs for `codeql-action`, `rust-cache`,
   `install-action`, `upload-artifact` (v4 to v7), and `action-gh-release`.
 - Patched active `h2` and `event-listener` supply-chain findings in the root
