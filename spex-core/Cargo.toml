@@ -1,12 +1,12 @@
 [package]
 name = "spex-core"
 version = "0.1.1"
-edition = "2021"
-license = "MPL-2.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 description = "Core primitives, canonical CBOR, validation, hashing, signatures, and PoW for the SPEX protocol."
-repository = "https://github.com/richardikeda/SPEX"
-homepage = "https://github.com/richardikeda/SPEX"
-readme = "../README.md"
+repository.workspace = true
+readme.workspace = true
 keywords = ["protocol", "security", "cryptography", "messaging", "cbor"]
 categories = ["cryptography", "encoding", "network-programming"]
 
@@ -14,20 +14,20 @@ categories = ["cryptography", "encoding", "network-programming"]
 path = "src/lib.rs"
 
 [dependencies]
-sha2 = "0.11"
-blake3 = { version = "1.8", optional = true }
-ed25519-dalek = { version = "3.0", features = ["rand_core"] }
-rand_core = { version = "0.9.5", features = ["os_rng"] }
-hex = "0.4"
-thiserror = "2.0"
-serde = { version = "1.0", features = ["derive"] }
-ciborium = "0.2"
-argon2 = { version = "0.6" }
-base64 = "0.23"
+sha2.workspace = true
+blake3 = { workspace = true, optional = true }
+ed25519-dalek = { workspace = true, features = ["rand_core"] }
+rand_core = { workspace = true, features = ["os_rng"] }
+hex.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+ciborium.workspace = true
+argon2.workspace = true
+base64.workspace = true
 
 [features]
 default = []
 blake3_hash = ["dep:blake3"]
 
 [dev-dependencies]
-proptest = "1"
+proptest.workspace = true

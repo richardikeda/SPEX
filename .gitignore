@@ -15,3 +15,7 @@ Desktop.ini
 local.md
 /wrkflw-results
 /graphify-out/
+# Local build and test output captures; never commit them.
+/build_out.txt
+/build_stderr.txt
+/test_out*.txt

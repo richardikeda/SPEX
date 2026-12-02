@@ -117,11 +117,19 @@ pABYIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gAQECAAMaZVP/EA==
 | --- | --- | --- | --- |
 | `proto_major` | 0 | uint | Protocol major version. |
 | `proto_minor` | 1 | uint | Protocol minor version. |
-| `ciphersuite_id` | 2 | uint | Ciphersuite identifier. |
+| `ciphersuite_id` | 2 | uint | MLS cipher suite identifier (RFC 9420). Only `1` is accepted; see below. |
 | `flags` | 3 | uint | Thread flags. |
 | `thread_id` | 4 | bytes | Thread ID. |
 | `grants` | 5 | array | GrantToken list. |
 | `extensions` | >=6 | any | Custom extensions. |
+
+Accepted cipher suites are an explicit allowlist (`ALLOWED_CIPHERSUITE_IDS` in
+`spex-mls`). The only entry is `1`,
+`MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. Any other identifier is
+rejected with an explicit unsupported-cipher-suite error when a group is
+created, when a commit changes the suite, and when an MLS client is built,
+even if the crypto provider implements that suite. The encoding of the field
+is unchanged.
 
 Example values used in CBOR:
 

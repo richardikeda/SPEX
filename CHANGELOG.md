@@ -14,6 +14,19 @@ https://semver.org/
 
 ### Security
 
+- `spex-mls` now accepts only allowlisted MLS cipher suites
+  (`ALLOWED_CIPHERSUITE_IDS`). The single entry is `0x0001`
+  (`MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`). Group creation, commits
+  that change the suite, and MLS client construction reject any other
+  identifier with an explicit `UnsupportedCipherSuite` error. Before this,
+  the MLS client accepted every suite the crypto provider implemented and
+  the SPEX group layer accepted any identifier. `MlsError` gains the
+  `UnsupportedCipherSuite` variant. The wire encoding is unchanged.
+- Migrated `chacha20poly1305` 0.10 to 0.11 at the six AEAD call sites.
+  Known-answer tests for group messages, envelope payloads and the encrypted
+  state file show the ciphertext bytes are identical. A state-file nonce of
+  the wrong length now returns an explicit error instead of reaching a
+  panicking constructor.
 - `Group::apply_commit` is now atomic. A commit that changed the protocol
   suite or flags and also carried an unsupported `cfg_hash_id` was rejected
   with `UnsupportedHashId` after the protocol suite and flags had already been
@@ -36,6 +49,12 @@ https://semver.org/
 
 ### CI and maintenance
 
+- Dependency versions and package metadata are declared once in the root
+  `Cargo.toml` (`[workspace.dependencies]`, `[workspace.package]`) and
+  inherited by the six crates. `rust-version` is declared as 1.95. The
+  resolved dependency graph and both lockfiles are unchanged.
+- Removed the tracked build and test output captures from the repository root
+  and ignored them.
 - Compiled `argon2` and `blake2` with optimizations in development and test
   builds. The PoW tests ran about ten times slower unoptimized and set the
   length of the CI test run; the sum of test run times fell from 166.6 to 69.7

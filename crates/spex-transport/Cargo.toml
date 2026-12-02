@@ -1,48 +1,35 @@
 [package]
 name = "spex-transport"
 version = "0.1.0"
-edition = "2021"
-license = "MPL-2.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 description = "Transport, manifest, chunking, and validation paths for SPEX delivery."
-repository = "https://github.com/richardikeda/SPEX"
-homepage = "https://github.com/richardikeda/SPEX"
-readme = "../../README.md"
+repository.workspace = true
+readme.workspace = true
 keywords = ["protocol", "security", "transport", "p2p", "messaging"]
 categories = ["network-programming", "cryptography"]
 
 [dependencies]
-base64 = "0.23"
-ed25519-dalek = "3.0"
-futures = "0.3"
-hex = "0.4"
-libp2p = { version = "0.57", default-features = false, features = [
-  "gossipsub",
-  "identify",
-  "kad",
-  "macros",
-  "noise",
-  "tcp",
-  "tokio",
-  "yamux",
-] }
-rand = "0.10"
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-thiserror = "2"
-tokio = { version = "1", features = ["macros", "rt", "time"] }
-tracing = "0.1"
+base64.workspace = true
+ed25519-dalek.workspace = true
+futures.workspace = true
+hex.workspace = true
+libp2p = { workspace = true, features = ["gossipsub", "identify", "kad", "macros", "noise", "tcp", "tokio", "yamux"] }
+rand.workspace = true
+reqwest = { workspace = true, features = ["json", "rustls"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+tracing.workspace = true
 
-spex-core = { version = "0.1.1", path = "../../spex-core" }
+spex-core.workspace = true
 
 [dev-dependencies]
-axum = { version = "0.8", default-features = false, features = [
-  "http1",
-  "json",
-  "tokio",
-] }
-proptest = "1"
-ed25519-dalek = "3.0"
-ciborium = "0.2"
-spex-mls = { version = "0.1.0", path = "../spex-mls" }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+axum = { workspace = true, features = ["http1", "json", "tokio"] }
+proptest.workspace = true
+ed25519-dalek.workspace = true
+ciborium.workspace = true
+spex-mls.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

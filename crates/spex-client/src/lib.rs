@@ -1028,10 +1028,10 @@ pub fn encrypt_payload_with_aead(
     SysRng
         .try_fill_bytes(&mut nonce_bytes)
         .expect("SysRng failed");
-    let nonce = Nonce::from_slice(&nonce_bytes);
+    let nonce = Nonce::from(nonce_bytes);
     let ciphertext = cipher
         .encrypt(
-            nonce,
+            &nonce,
             Payload {
                 msg: plaintext,
                 aad: ad,
@@ -1389,7 +1389,7 @@ fn encrypt_state_file(state: &LocalState) -> Result<String, ClientError> {
         .map_err(|err| ClientError::StateEncryption(err.to_string()))?;
     let ciphertext = cipher
         .encrypt(
-            Nonce::from_slice(&nonce),
+            &Nonce::from(nonce),
             Payload {
                 msg: &plaintext,
                 aad: STATE_ENCRYPTION_AAD,
@@ -1437,9 +1437,13 @@ fn decrypt_state_file(state_file: &EncryptedStateFile) -> Result<LocalState, Cli
     };
     let cipher = ChaCha20Poly1305::new_from_slice(&key)
         .map_err(|err| ClientError::StateEncryption(err.to_string()))?;
+    // The nonce comes from the state file, so a wrong length is reported as an
+    // explicit error instead of reaching a panicking constructor.
+    let nonce = Nonce::try_from(nonce.as_slice())
+        .map_err(|_| ClientError::StateEncryption("invalid state nonce length".to_string()))?;
     let plaintext = cipher
         .decrypt(
-            Nonce::from_slice(&nonce),
+            &nonce,
             Payload {
                 msg: &ciphertext,
                 aad: STATE_ENCRYPTION_AAD,
@@ -2297,10 +2301,10 @@ pub fn decrypt_payload_with_aead(
     let cipher = ChaCha20Poly1305::new_from_slice(&key)
         .map_err(|err| ClientError::Crypto(err.to_string()))?;
     let (nonce_bytes, payload) = ciphertext.split_at(12);
-    let nonce = Nonce::from_slice(nonce_bytes);
+    let nonce = Nonce::try_from(nonce_bytes).map_err(|_| ClientError::InvalidAeadPayload)?;
     cipher
         .decrypt(
-            nonce,
+            &nonce,
             Payload {
                 msg: payload,
                 aad: ad,

@@ -13,8 +13,55 @@ members = [
 edition = "2021"
 license = "MPL-2.0"
 repository = "https://github.com/richardikeda/SPEX"
-homepage = "https://github.com/richardikeda/SPEX"
 readme = "README.md"
+# Minimum supported Rust version. It is the highest `rust-version` required by
+# the dependency graph (parking_lot 0.13); CI builds with the newer release
+# pinned in rust-toolchain.toml.
+rust-version = "1.95"
+
+# Single source for dependency versions. Member crates inherit the version with
+# `workspace = true` and add only the features they need. `default-features`
+# is decided here because a member cannot disable defaults the workspace
+# enables.
+[workspace.dependencies]
+argon2 = "0.6"
+axum = { version = "0.8", default-features = false }
+base64 = "0.23"
+blake3 = "1.8"
+chacha20poly1305 = "0.11"
+ciborium = "0.2"
+clap = "4.6"
+criterion = { version = "0.8", default-features = false }
+dirs = "7.0"
+ed25519-dalek = "3.0"
+futures = "0.3"
+hex = "0.4"
+keyring = "4.1"
+libp2p = { version = "0.57", default-features = false }
+mls-rs = { version = "0.58", default-features = false }
+mls-rs-crypto-rustcrypto = "0.24"
+parking_lot = "0.13"
+proptest = "1"
+rand = "0.10"
+rand_core = "0.9.5"
+reqwest = { version = "0.13", default-features = false }
+rusqlite = "0.43"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+tempfile = "3.27"
+thiserror = "2.0"
+tokio = "1.52"
+tower = "0.5"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# Workspace crates.
+spex-core = { version = "0.1.1", path = "spex-core" }
+spex-mls = { version = "0.1.0", path = "crates/spex-mls" }
+spex-transport = { version = "0.1.0", path = "crates/spex-transport" }
+spex-bridge = { version = "0.1.0", path = "crates/spex-bridge" }
+spex-client = { version = "0.1.0", path = "crates/spex-client" }
 
 [profile.dev]
 # Keep file/line backtraces while avoiding the very large full-debug PDB and

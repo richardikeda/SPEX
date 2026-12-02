@@ -81,6 +81,8 @@ Tests the Messaging Layer Security integration using `mls-rs`.
 *   `tests/mls_rs_integration.rs`: validtes integration with the underlying `mls-rs` library.
 *   `tests/mls_scenarios.rs`: Advanced scenarios like key rotation, member permutation, and resynchronization.
 *   `tests/secrets_crypto.rs`: Verifies encryption/decryption of application messages using group secrets.
+*   `tests/aead_kat.rs`: Known-answer tests that pin the group message ciphertext bytes (deterministic key and nonce) across AEAD dependency upgrades, with tamper, truncation and wrong-message-id rejection.
+*   `tests/ciphersuite_allowlist.rs`: Verifies the explicit MLS cipher suite allowlist: only `0x0001` is accepted on group creation, on commit, and when building an MLS client, and a rejected commit leaves the group unchanged.
 *   `tests/stress_group.rs`: Stress tests for group creation and messaging with multiple members (partial/full sync).
 *   `tests/planned_concurrent_updates.rs`: Tests for concurrent proposal handling and epoch recovery (active in CI/local suites).
 *   `tests/commit_atomicity.rs`: Verifies that a rejected commit (for example an unsupported `cfg_hash_id`) and a failed recovery sequence leave the whole group unchanged, and that successful commits and recovery still produce the expected state.
@@ -121,7 +123,8 @@ Tests the high-level client library that ties everything together.
 *   `tests/e2e_flow.rs`: Simulates a complete conversation between two clients (identity creation, card exchange, messaging).
 *   `tests/inbox_decrypt.rs`: Verifies that inbox messages can be decrypted and parsed correctly.
 *   `tests/state_encryption.rs`: Tests the encryption of the local state file (At-Rest Encryption) using passphrases, including a fresh random Argon2id salt for every save.
-*   `tests/state_encryption_kat.rs`: Loads an encrypted state file written before the `argon2` 0.6 / `base64` 0.23 upgrade to prove at-rest format compatibility, and rejects a wrong passphrase and a tampered ciphertext.
+*   `tests/state_encryption_kat.rs`: Loads an encrypted state file written before the `argon2` 0.6 / `base64` 0.23 upgrade to prove at-rest format compatibility, and rejects a wrong passphrase, a tampered ciphertext, and a nonce of the wrong length with explicit errors.
+*   `tests/aead_payload_kat.rs`: Decrypts an envelope payload encrypted before the `chacha20poly1305` 0.11 upgrade and rejects tampered nonce, ciphertext, tag, additional data, key, and truncated payloads.
 *   `tests/state_flow.rs`: Tests state transitions (e.g., updating thread state, redeeming cards).
 *   `tests/integration_scenarios.rs`: Multi-party conversation simulation (3 members) with mocked delivery.
 
