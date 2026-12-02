@@ -27,12 +27,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # The Rust extractor resolves the workspace with cargo. Installing the
+      # pinned toolchain and restoring the crate registry beforehand means it
+      # neither auto-installs a compiler nor downloads every crate on each run.
+      - name: Read pinned Rust toolchain
+        id: rust-pin
+        shell: bash
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
+          components: rustfmt, clippy
+
+      - name: Cache crate registry
+        uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
+        with:
+          shared-key: codeql-${{ runner.os }}
+          # Only the registry is useful here; CodeQL does not use target/.
+          cache-targets: "false"
+          cache-on-failure: true
+
+      - name: Fetch deps (warm cache)
+        run: |
+          for i in 1 2 3; do
+            cargo fetch --locked && exit 0
+            echo "cargo fetch failed (attempt $i), retrying..."
+            sleep 5
+          done
+          echo "cargo fetch failed after retries"
+          exit 1
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4
         with:
           languages: rust
           build-mode: none
           queries: security-extended
+          config-file: ./.github/codeql/codeql-config.yml
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4
