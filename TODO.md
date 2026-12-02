@@ -1,6 +1,6 @@
 # SPEX TODO List
 
-Last reviewed: 2026-12-02, repository version 1.0.37.
+Last reviewed: 2026-12-02, repository version 1.0.38.
 
 ## Scope
 

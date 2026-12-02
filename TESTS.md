@@ -85,6 +85,7 @@ Tests the Messaging Layer Security integration using `mls-rs`.
 *   `tests/ciphersuite_allowlist.rs`: Verifies the explicit MLS cipher suite allowlist: only `0x0001` is accepted on group creation, on commit, and when building an MLS client, and a rejected commit leaves the group unchanged.
 *   `tests/stress_group.rs`: Stress tests for group creation and messaging with multiple members (partial/full sync).
 *   `tests/planned_concurrent_updates.rs`: Tests for concurrent proposal handling and epoch recovery (active in CI/local suites).
+*   `tests/commit_atomicity.rs`: Verifies that a rejected commit (for example an unsupported `cfg_hash_id`) and a failed recovery sequence leave the whole group unchanged, and that successful commits and recovery still produce the expected state.
 
 ### 3. Transport (`spex-transport`)
 

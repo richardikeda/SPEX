@@ -184,7 +184,16 @@ impl Group {
     }
 
     /// Applies a commit to the group, updating the context, secrets, and epoch.
+    ///
+    /// The commit is applied atomically. Every check that can fail (the epoch
+    /// order, the cipher suite allowlist, and the resolution of a new
+    /// `cfg_hash_id`) runs before any field is changed, so an `Err` leaves the
+    /// group exactly as it was before the call. Once validation passes, the
+    /// remaining steps cannot fail: the context fields, members, and secret
+    /// are updated, the SPEX extensions are rebuilt from the new context, and
+    /// the epoch advances by one.
     pub fn apply_commit(&mut self, commit: Commit) -> Result<&GroupContext, MlsError> {
+        // Validation phase: no field of `self` may change before this ends.
         if commit.epoch != self.epoch + 1 {
             return Err(MlsError::OutOfOrderCommit(CommitOrderError {
                 expected_epoch: self.epoch + 1,
@@ -192,18 +201,24 @@ impl Group {
             }));
         }
         // A commit may not move the group to a cipher suite outside the
-        // allowlist. The check runs before any field of the group is changed.
+        // allowlist.
         if let Some(proto_suite) = commit.proto_suite {
             ensure_allowed_ciphersuite(proto_suite).map_err(MlsError::UnsupportedCipherSuite)?;
         }
+        let next_hash = commit
+            .cfg_hash_id
+            .map(|cfg_hash_id| hash_id_from_u16(cfg_hash_id).map(|hash_id| (cfg_hash_id, hash_id)))
+            .transpose()?;
+
+        // Apply phase: every step below is infallible.
         if let Some(proto_suite) = commit.proto_suite {
             self.context.proto_suite = proto_suite;
         }
         if let Some(flags) = commit.flags {
             self.context.flags = flags;
         }
-        if let Some(cfg_hash_id) = commit.cfg_hash_id {
-            self.hash_id = hash_id_from_u16(cfg_hash_id)?;
+        if let Some((cfg_hash_id, hash_id)) = next_hash {
+            self.hash_id = hash_id;
             self.context.cfg_hash_id = cfg_hash_id;
         }
         if let Some(cfg_hash) = commit.cfg_hash {
@@ -235,6 +250,15 @@ impl Group {
     }
 
     /// Attempts deterministic recovery by applying contiguous missing commits before the target commit.
+    ///
+    /// Recovery is all-or-nothing. The missing commits must cover exactly the
+    /// epochs between the current epoch and the target; they are sorted by
+    /// epoch and applied, followed by the target, on a working copy of the
+    /// group. The working copy replaces the group only if every commit
+    /// succeeds. If any commit fails, the first error is returned and the group
+    /// is left exactly as it was before the call, including its epoch. A target
+    /// that is not ahead of the current epoch is rejected by `apply_commit`
+    /// without changing the group.
     pub fn apply_commit_with_recovery(
         &mut self,
         target: Commit,
@@ -252,10 +276,17 @@ impl Group {
                         received_epoch: target.epoch,
                     }));
                 }
+                // Apply the whole sequence to a working copy so that a failure
+                // part-way through cannot leave the group at an intermediate
+                // epoch. `apply_commit` is itself atomic, so the error from the
+                // first failing commit is returned unchanged.
+                let mut staged = self.clone();
                 for commit in missing_commits {
-                    self.apply_commit(commit)?;
+                    staged.apply_commit(commit)?;
                 }
-                self.apply_commit(target)
+                staged.apply_commit(target)?;
+                *self = staged;
+                Ok(&self.context)
             }
         }
     }

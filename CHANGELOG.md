@@ -27,6 +27,18 @@ https://semver.org/
   state file show the ciphertext bytes are identical. A state-file nonce of
   the wrong length now returns an explicit error instead of reaching a
   panicking constructor.
+- `Group::apply_commit` is now atomic. A commit that changed the protocol
+  suite or flags and also carried an unsupported `cfg_hash_id` was rejected
+  with `UnsupportedHashId` after the protocol suite and flags had already been
+  written, leaving the group with a context that matched neither its
+  extensions nor its epoch. All checks now run before any field changes. The
+  successful path is unchanged.
+- `Group::apply_commit_with_recovery` is now all-or-nothing. When a missing
+  commit or the target failed part-way through, the commits before it stayed
+  applied and the group was left at an intermediate epoch. The sequence is now
+  applied to a working copy that replaces the group only if every commit
+  succeeds; on error the group keeps the state it had before the call.
+
 - Upgraded `mls-rs` 0.56 to 0.58 and `mls-rs-crypto-rustcrypto` 0.22 to 0.24.
   This resolves RUSTSEC-2026-0387 (`crypto-bigint`) and removes the last
   consumer of `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620). `cargo audit`

@@ -248,7 +248,7 @@ aviso de crate sem manutenção). O MSRV e `[workspace.dependencies]` da demanda
 rodada `--all-features` passou a cobrir só o `spex-core` e o job de testes
 críticos ficou na execução semanal.
 
-Atualização (versão 1.0.37): demandas 2, 3 e 6 concluídas e a 8 em parte.
+Atualização (versão 1.0.38): demandas 2, 3 e 6 concluídas e a 8 em parte.
 `spex-mls` aceita apenas a suíte MLS `0x0001`; `chacha20poly1305` foi migrado
 para 0.11 com os bytes cifrados inalterados; as versões de dependência e o
 `rust-version` (1.95) ficam declarados uma única vez no workspace; os arquivos
