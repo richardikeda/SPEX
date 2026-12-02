@@ -619,7 +619,7 @@ fn derive_aead_key(
 ) -> Result<Key, MlsError> {
     let hash = derive_message_metadata_hash(hash_id, group_secret, sender_id, message_id, b"key");
     hash.get(..32)
-        .map(|bytes| *Key::from_slice(bytes))
+        .and_then(|bytes| Key::try_from(bytes).ok())
         .ok_or(MlsError::Encryption)
 }
 
@@ -632,7 +632,7 @@ fn derive_aead_nonce(
 ) -> Result<Nonce, MlsError> {
     let hash = derive_message_metadata_hash(hash_id, group_secret, sender_id, message_id, b"nonce");
     hash.get(..12)
-        .map(|bytes| *Nonce::from_slice(bytes))
+        .and_then(|bytes| Nonce::try_from(bytes).ok())
         .ok_or(MlsError::Encryption)
 }
 

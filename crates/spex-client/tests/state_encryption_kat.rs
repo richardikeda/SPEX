@@ -24,7 +24,8 @@ const KAT_ENCRYPTED_STATE: &str = r#"{
 }"#;
 
 /// Loads the pinned pre-upgrade state file, then checks that a wrong
-/// passphrase and a tampered ciphertext are both rejected with explicit errors.
+/// passphrase, a tampered ciphertext and a nonce of the wrong length are all
+/// rejected with explicit errors.
 ///
 /// Both the positive and the negative cases live in one test because the state
 /// location and passphrase are process-wide environment variables.
@@ -58,6 +59,20 @@ fn loads_state_file_written_before_dependency_upgrade() {
     assert_ne!(tampered, KAT_ENCRYPTED_STATE);
     fs::write(&state_path, tampered).expect("write tampered fixture");
     assert!(load_state().is_err());
+
+    // Negative: a nonce of the wrong length comes from an untrusted file and
+    // must produce an explicit error, never a panic. "AAAAAAAAAAAAAAA=" is 11
+    // zero bytes and "AAAAAAAAAAAAAAAAAA==" is 13.
+    for bad_nonce in ["AAAAAAAAAAAAAAA=", "AAAAAAAAAAAAAAAAAA==", ""] {
+        let malformed = KAT_ENCRYPTED_STATE.replacen("xzDl6oMDQDp/+tLO", bad_nonce, 1);
+        assert_ne!(malformed, KAT_ENCRYPTED_STATE);
+        fs::write(&state_path, malformed).expect("write malformed fixture");
+        let error = load_state().expect_err("wrong nonce length must be rejected");
+        assert!(
+            error.to_string().contains("invalid state nonce length"),
+            "unexpected error for nonce {bad_nonce:?}: {error}"
+        );
+    }
 
     env::remove_var("SPEX_STATE_PASSPHRASE_FILE");
     env::remove_var("SPEX_STATE_PATH");
