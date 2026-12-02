@@ -83,6 +83,7 @@ Tests the Messaging Layer Security integration using `mls-rs`.
 *   `tests/secrets_crypto.rs`: Verifies encryption/decryption of application messages using group secrets.
 *   `tests/stress_group.rs`: Stress tests for group creation and messaging with multiple members (partial/full sync).
 *   `tests/planned_concurrent_updates.rs`: Tests for concurrent proposal handling and epoch recovery (active in CI/local suites).
+*   `tests/commit_atomicity.rs`: Verifies that a rejected commit (for example an unsupported `cfg_hash_id`) and a failed recovery sequence leave the whole group unchanged, and that successful commits and recovery still produce the expected state.
 
 ### 3. Transport (`spex-transport`)
 
