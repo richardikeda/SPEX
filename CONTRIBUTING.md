@@ -173,6 +173,8 @@ Document bridge inbox endpoint
 
      The sign-off certifies that you have the right to submit the contribution under this repository's license.
 
+     AI agents do not sign off, for themselves or for anyone else. An agent-assisted pull request is squash-merged by the maintainer, who signs off in the squash commit (see `AGENTS.md` section 8).
+
   ---
 
   ## Versioning
