@@ -13,67 +13,79 @@ All architecture and behavior described in this document must remain aligned wit
 
 | Advisory | Package | Scope | Approval | Expiry |
 | --- | --- | --- | --- | --- |
-| RUSTSEC-2026-0118 / GHSA-3v94-mw7p-v465 | `hickory-proto` 0.25.2 | Optional `libp2p` DNS/mDNS packages retained in both lockfiles but absent from the active feature graph. | Renewed by the maintainer on 2026-08-22 after the prior approval expired on 2026-08-16. | 2026-09-22 |
-| RUSTSEC-2026-0119 / GHSA-q2qq-hmj6-3wpp | `hickory-proto` 0.25.2 | Optional `libp2p` DNS/mDNS packages retained in both lockfiles but absent from the active feature graph. | Renewed by the maintainer on 2026-08-22 after the prior approval expired on 2026-08-16. | 2026-09-22 |
-| GHSA-vxx9-2994-q338 | `yamux` 0.12.1 | `libp2p-yamux` 0.47.0 retains a legacy 0.12 backend, but its default configuration selects patched `yamux` 0.13.10. SPEX uses only that default configuration. | Renewed by the maintainer on 2026-08-22. | 2026-09-22 |
-| AIKIDO-2026-850672 | `tls_codec` 0.4.2 | Scanner-specific finding retained only through optional `x509-cert` metadata. `cargo tree --locked -i tls_codec@0.4.2` has no active path, including the fuzz workspace. | Renewed by the maintainer on 2026-08-22. | 2026-09-22 |
-| RUSTSEC-2024-0436 | `paste` 1.0.15 | Unmaintained transitive dependency in the active Linux libp2p TCP interface-discovery graph. No vulnerability is reported and no compatible upstream replacement exists. | Renewed by the maintainer on 2026-08-22. | 2026-09-22 |
+| RUSTSEC-2026-0387 | `crypto-bigint` 0.5.5 | Timing variability in constant-time arithmetic. Reached only through `p256`/`p384` in `mls-rs-crypto-rustcrypto` 0.22.1. The SPEX client creates threads with MLS suite `0x0001` (X25519/Ed25519), which does not execute P-256 or P-384 arithmetic. | Requested with the 2026-12-02 dependency refresh under the maintainer's task approval; merging that pull request is the maintainer's confirmation. | 2027-01-01 |
+| RUSTSEC-2026-0620 | `curve25519-dalek` 4.1.3 | Incorrect scalar multiplication in the AVX-512 backend. In 4.0.0-4.1.3 that backend is compiled only by a nightly toolchain. SPEX release and CI test builds use stable. Reached only through `ed25519-dalek` 2.2.0 and `x25519-dalek` 2.0.1 in `mls-rs-crypto-rustcrypto` 0.22.1; SPEX's own signatures use patched `curve25519-dalek` 5.1.0. | Requested with the 2026-12-02 dependency refresh under the maintainer's task approval; merging that pull request is the maintainer's confirmation. | 2027-01-01 |
+| RUSTSEC-2024-0436 | `paste` 1.0.15 | Unmaintained (no vulnerability reported). Transitive in the Linux `libp2p-tcp` interface-discovery graph through `if-watch` and `netlink-packet-core`. | Carried forward with the 2026-12-02 refresh after the prior approval expired on 2026-09-22; confirmation as above. | 2027-01-01 |
+| RUSTSEC-2026-0370 / RUSTSEC-2026-0371 / RUSTSEC-2026-0372 | `zvariant` 5.15.1, `zbus_names` 4.3.5, `zvariant_derive` 5.15.1 | Unmaintained as standalone crates (merged into `zbus` 6; no vulnerability reported). Transitive through `keyring` 4.2.0 on Linux for the Secret Service state-key backend. | Requested with the 2026-12-02 dependency refresh; confirmation as above. | 2027-01-01 |
 
-## Review Evidence — 2026-08-22
+Only the first two rows suppress a failing gate: their IDs are listed in
+`.cargo/audit.toml` and `deny.toml`. The unmaintained rows are warnings in
+`cargo audit` and are tracked here so they are re-reviewed on the same cadence.
 
-- Root and fuzz lockfiles were audited separately. Both initially contained
-  vulnerable `h2` 0.4.15 and unsound `event-listener` 5.4.1 paths; they now
-  resolve patched `h2` 0.4.16 and `event-listener` 5.4.2.
-- `cargo tree --workspace --locked --all-features --target all` confirms that
-  `hickory-proto` 0.25.2 and `tls_codec` 0.4.2 have no active SPEX path.
-- The same target-wide graph confirms that `paste` remains active only through
-  the Linux `libp2p-tcp` interface watcher and that both Yamux versions remain
-  transitive dependencies of `libp2p-yamux` 0.47.0.
-- The release documentation gate enforces the Yamux 0.13 default constructor
-  and rejects every compatibility API that would switch execution to 0.12.
-- No newer compatible `libp2p`, `libp2p-yamux`, or `if-watch` release was
-  available at review time. Forced major-version substitutions were rejected.
-- The two Hickory exceptions were not backdated: their expired interval from
-  2026-08-17 through 2026-08-22 remains explicit in this record.
+## Review Evidence — 2026-12-02
+
+- Every exception in the previous table expired on 2026-09-22 and none was
+  renewed, so the exceptions were lapsed from 2026-09-23 until this review.
+  That interval is recorded here and is not backdated. The four scheduled CI
+  runs on `main` inspected for this review (2026-11-09 through 2026-11-30) all
+  failed; on 2026-11-30 the failing jobs were the supply-chain gate and the
+  docs and quality gate.
+- Before this review `cargo audit` reported 42 advisory matches on the root
+  lockfile. After it, the root lockfile reports the two vulnerabilities and
+  four unmaintained warnings listed above; the fuzz lockfile reports the same
+  two vulnerabilities and the `paste` warning.
+- `cargo tree --workspace --locked -i crypto-bigint@0.5.5 -e normal` and
+  `-i curve25519-dalek@4.1.3 -e normal` show `mls-rs-crypto-rustcrypto` 0.22.1
+  as the only consumer of both. 0.22.1 is the newest release.
+- RUSTSEC-2026-0620 states that for 4.0.0-4.1.3 the affected backend requires
+  compilation with nightly, that x-only multiplication in `x25519-dalek` is
+  unaffected, and that the worst case for `ed25519-dalek` is a valid signature
+  under an attacker-chosen key being rejected.
+- The fuzz smoke job builds with nightly, so the AVX-512 backend can be
+  selected there on capable runners. Fuzz binaries are test harnesses and are
+  never released.
+- `hickory-proto` now resolves 0.26.4, `yamux` resolves only 0.14.1, and
+  `tls_codec`, `x509-cert`, and `core2` left both lockfiles.
 
 ## Controls and Removal Condition
 
-- `libp2p` is declared with `default-features = false`; SPEX enables only the
-  transport features used by the TCP/Noise/Yamux swarm.
-- The release supply-chain gate fails if `libp2p-dns` or `libp2p-mdns` appears
-  in the active Cargo feature graph.
-- The exceptions suppress only the two listed audit IDs. They do not suppress
-  advisories for active dependency paths or any other packages.
-- Remove both exceptions immediately when a compatible `libp2p` release stops
-  retaining the affected optional packages or upgrades `hickory-proto` to a
-  fixed release.
-- `libp2p-yamux` 0.47.0 uses `yamux` 0.13 by default. Calling any legacy
-  configuration setter switches it to 0.12; the release documentation gate
-  rejects those APIs and requires the audited default constructor.
-- Remove the Yamux exception as soon as a compatible `libp2p-yamux` release no
-  longer retains 0.12. Reassess immediately if SPEX needs a custom Yamux
-  configuration before then.
-- Do not force `tls_codec` 0.5 into the graph: the 0.4 entry is an inactive
-  transitive API selected by upstream version constraints. Remove this
-  exception when the `mls-rs`/`x509-cert` dependency chain upgrades or when a
-  public advisory supplies a compatible remediation.
-- Track the unmaintained `paste` warning on every libp2p update and remove the
-  exception when `if-watch`/`netlink-packet-core` no longer depends on it.
-- The fuzz lockfile is regenerated from the current manifests and audited
-  independently. This updates `quinn-proto` from 0.11.13 to patched 0.11.16 and
-  `yamux` from 0.13.8 to patched 0.13.10.
+- Exception IDs are declared once for `cargo audit` in `.cargo/audit.toml`
+  (used for the root and fuzz lockfiles) and once for `cargo deny` in
+  `deny.toml`. Workflows pass no inline `--ignore` flags.
 - The release documentation gate rejects any active-exception row whose ISO
   expiry date is earlier than the current UTC date.
+- Remove RUSTSEC-2026-0387 and RUSTSEC-2026-0620 as soon as an
+  `mls-rs-crypto-rustcrypto` release resolves `crypto-bigint` >= 0.7.6 and
+  `curve25519-dalek` >= 5.1.0. Do not force either version into the graph.
+- Reassess RUSTSEC-2026-0387 immediately if SPEX creates or accepts threads on
+  a P-256 or P-384 MLS suite. `spex-mls` currently accepts any suite the
+  crypto provider supports; restricting it to an explicit allowlist is tracked
+  in [the 2026-12 dependency maintenance report](dependency-maintenance-report-2026-12.md).
+- Reassess RUSTSEC-2026-0620 immediately if any released artifact is built
+  with a nightly toolchain.
+- `libp2p` is declared with `default-features = false`. The supply-chain gate
+  fails if `libp2p-dns` or `libp2p-mdns` appears in the active feature graph.
+- The release documentation gate requires the default Yamux constructor and
+  rejects the legacy configuration setters.
+- Remove the `paste` row when `if-watch`/`netlink-packet-core` no longer
+  depends on it, and the `zvariant` rows when `keyring` moves to `zbus` 6.
+- `yanked` is `deny` in `deny.toml`; a yanked release fails the gate.
 
 ## Resolved Findings in This Review
 
 | Finding | Resolution |
 | --- | --- |
-| GHSA-4w2j-m93h-cj5j (`quinn-proto`) | Root and fuzz lockfiles resolve 0.11.16, above the patched minimum 0.11.15. |
-| Stale fuzz dependency graph | `fuzz/Cargo.lock` was regenerated and now passes `cargo audit --file fuzz/Cargo.lock`. |
-| Unpinned GitHub Actions | Every remote action is pinned to a reviewed 40-character commit SHA and the release gate rejects mutable refs. |
-| Broad release token permission | Workflow default is `contents: read`; only the release-creation job has job-scoped `contents: write`. |
-| RUSTSEC-2026-0258 (`h2`) | Root and fuzz lockfiles resolve patched 0.4.16 instead of vulnerable 0.4.15. |
-| RUSTSEC-2026-0221 (`event-listener`) | Root and fuzz lockfiles resolve patched 5.4.2 instead of unsound 5.4.1. |
+| RUSTSEC-2026-0534, RUSTSEC-2026-0536 (`libp2p-gossipsub` 0.49.4, active path) | `libp2p` 0.57 resolves `libp2p-gossipsub` 0.50.1. |
+| RUSTSEC-2026-0459 (`libsqlite3-sys` 0.37.0, bundled SQLite, active in the bridge) | `rusqlite` 0.43 resolves `libsqlite3-sys` 0.40.0. |
+| RUSTSEC-2026-0620 on SPEX's own signature path | `ed25519-dalek` 3.0 resolves `curve25519-dalek` 5.1.0 for `spex-core`, `spex-bridge`, `spex-client`, and `spex-transport`. |
+| RUSTSEC-2026-0118, RUSTSEC-2026-0119 and 13 later `hickory-proto`/`hickory-resolver` 0.25.2 advisories (inactive path) | Lockfiles resolve `hickory-proto` 0.26.4; both exceptions are removed. |
+| GHSA-vxx9-2994-q338 (`yamux` 0.12.1) | `libp2p-yamux` 0.48 no longer retains `yamux` 0.12; exception removed. |
+| AIKIDO-2026-850672 (`tls_codec` 0.4.2) | `tls_codec` left both lockfiles; exception removed. |
+| `quinn-proto` 0.11.16 (7 advisories), `quinn-udp` 0.5.15 | Lockfiles resolve `quinn-proto` 0.11.19 and a patched `quinn-udp`. |
+| `rustls` 0.23.42 (4 advisories), `rustls-webpki` 0.103.13, `webpki-roots` 1.0.8 | Lockfiles resolve `rustls` 0.23.46, `rustls-webpki` 0.103.17, `webpki-roots` 1.0.12. |
+| `tokio` 1.52.4, `snow` 0.9.6, `url` 2.5.8, `rustix` 1.1.4, `chacha20` 0.10.1, `async-executor` 1.14.0 (one advisory each) | Resolved by the lockfile refresh; none is reported by `cargo audit` afterwards. |
+| Yanked `core2` 0.4.0 | Left the graph; `yanked` returned from `warn` to `deny`. |
+
+Earlier resolved findings are recorded in `CHANGELOG.md`.
 
 Secure. Permissioned. Explicit.

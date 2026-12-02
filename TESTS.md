@@ -64,6 +64,7 @@ Tests the fundamental building blocks: cryptography, serialization, and validati
 *   `tests/sign_validation.rs`: Tests Ed25519 signature generation and verification for grants and cards.
 *   `tests/vectors_v011.rs`: Comprehensive test vectors for v0.1.1 spec compliance (hashes, keys, signatures).
 *   `tests/crypto_edge_cases.rs`: Validates edge cases for hashing (empty/large inputs) and signature verification (malformed keys/signatures).
+*   `tests/dependency_upgrade_kat.rs`: Known-answer tests that pin Ed25519 (RFC 8032 TEST 1) and Argon2id PoW output bytes across dependency upgrades, with tamper-rejection cases for both.
 
 ### 2. MLS (`spex-mls`)
 
@@ -114,6 +115,7 @@ Tests the high-level client library that ties everything together.
 *   `tests/e2e_flow.rs`: Simulates a complete conversation between two clients (identity creation, card exchange, messaging).
 *   `tests/inbox_decrypt.rs`: Verifies that inbox messages can be decrypted and parsed correctly.
 *   `tests/state_encryption.rs`: Tests the encryption of the local state file (At-Rest Encryption) using passphrases, including a fresh random Argon2id salt for every save.
+*   `tests/state_encryption_kat.rs`: Loads an encrypted state file written before the `argon2` 0.6 / `base64` 0.23 upgrade to prove at-rest format compatibility, and rejects a wrong passphrase and a tampered ciphertext.
 *   `tests/state_flow.rs`: Tests state transitions (e.g., updating thread state, redeeming cards).
 *   `tests/integration_scenarios.rs`: Multi-party conversation simulation (3 members) with mocked delivery.
 
