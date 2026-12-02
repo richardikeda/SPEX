@@ -1,7 +1,9 @@
 [advisories]
-# Maintainer-approved through 2026-09-22. Both packages are retained only in
-# lockfile metadata; the DNS/mDNS features are absent from every SPEX build.
+# Single source for cargo-audit exceptions (root and fuzz lockfiles). Every ID
+# here must have a non-expired row in docs/security-advisory-exceptions.md.
+# Both findings arrive only through mls-rs-crypto-rustcrypto 0.22.1, which has
+# no release on patched versions yet.
 ignore = [
-    "RUSTSEC-2026-0118", # hickory-proto NSEC3 loop; no compatible libp2p upgrade
-    "RUSTSEC-2026-0119", # hickory-proto CPU exhaustion; no compatible libp2p upgrade
+    "RUSTSEC-2026-0387", # crypto-bigint 0.5.5 timing variability; P-256/P-384 path of mls-rs
+    "RUSTSEC-2026-0620", # curve25519-dalek 4.1.3 AVX-512 backend; nightly-only, SPEX ships on stable
 ]

@@ -1458,7 +1458,10 @@ fn build_swarm(keypair: &Keypair) -> Result<Swarm<SpexBehaviour>, TransportError
         )
         .map_err(|err| TransportError::Libp2p(err.to_string()))?
         .with_behaviour(|_| behaviour)
-        .map_err(|err| TransportError::Libp2p(err.to_string()))?
+        // Supplying an already-built behaviour cannot fail: the error type is
+        // `Infallible`, so the empty match is exhaustive. If libp2p ever makes
+        // this step fallible the match stops compiling instead of hiding it.
+        .unwrap_or_else(|never| match never {})
         .build();
 
     Ok(swarm)

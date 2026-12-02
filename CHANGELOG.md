@@ -14,6 +14,36 @@ https://semver.org/
 
 ### Security
 
+- Refreshed the root and fuzz lockfiles and upgraded `libp2p` 0.56 to 0.57,
+  `rusqlite` 0.39 to 0.43, and `ed25519-dalek` 2.2 to 3.0. This removes the
+  active-path advisories in `libp2p-gossipsub` (RUSTSEC-2026-0534,
+  RUSTSEC-2026-0536) and bundled SQLite (RUSTSEC-2026-0459), moves SPEX's own
+  signature path to patched `curve25519-dalek` 5.1.0, and clears the
+  `hickory-proto`, `quinn-proto`, `rustls`, `tokio`, `snow`, and `url` findings.
+  `cargo audit` on the root lockfile went from 42 advisory matches to two
+  vulnerabilities plus four unmaintained warnings.
+- Upgraded `mls-rs` 0.55 to 0.56, `argon2` 0.5 to 0.6, `reqwest` 0.12 to 0.13,
+  `base64` 0.22 to 0.23, `parking_lot` 0.12 to 0.13, and `dirs` 6 to 7 with no
+  production source change for the upgrades themselves. `chacha20poly1305` stays on 0.10 because 0.11
+  deprecates the key and nonce constructors used at six AEAD call sites.
+- Added known-answer tests that pin Ed25519 (RFC 8032) and Argon2id PoW output
+  bytes and that load an encrypted state file written before the upgrade, so
+  a dependency update cannot silently change signatures, PoW, or at-rest
+  compatibility.
+- Removed the expired Hickory, Yamux, and `tls_codec` advisory exceptions,
+  which no longer apply, and recorded time-bounded exceptions through
+  2027-01-01 for RUSTSEC-2026-0387 (`crypto-bigint`) and RUSTSEC-2026-0620
+  (`curve25519-dalek` 4.1.3), both reachable only through
+  `mls-rs-crypto-rustcrypto` 0.22.1.
+- Returned `yanked` to `deny` in `deny.toml` and made `.cargo/audit.toml` the
+  only `cargo audit` exception list; the supply-chain workflow no longer
+  passes inline `--ignore` flags.
+- Replaced an unreachable error mapping on the infallible libp2p
+  `with_behaviour` step with an exhaustive empty match. Rust 1.100 rejects the
+  old form under `-D warnings`, which was failing the quality gate on `main`.
+  Runtime behavior is unchanged.
+- Updated the pinned GitHub Actions SHAs for `codeql-action`, `rust-cache`,
+  `install-action`, `upload-artifact` (v4 to v7), and `action-gh-release`.
 - Patched active `h2` and `event-listener` supply-chain findings in the root
   and fuzz lockfiles, revalidated every retained advisory exception, renewed
   them through 2026-09-22 with explicit maintainer approval, and made the

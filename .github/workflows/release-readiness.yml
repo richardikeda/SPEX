@@ -37,13 +37,13 @@ jobs:
           toolchain: stable
 
       - name: Cache Rust build artifacts
-        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
         with:
           shared-key: release-critical-${{ runner.os }}
           cache-on-failure: true
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@41049aa56687c35e0afa74eed4f09cec4f9afabf # v2
+        uses: taiki-e/install-action@5bf6ce016fd2e72eefc647cbca1e4213f65955b8 # v2
         with:
           tool: cargo-nextest@0.9.137
           fallback: none
@@ -89,7 +89,7 @@ jobs:
 
       - name: Upload critical test timing report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: release-critical-test-timings
           path: target/nextest/ci/junit-critical.xml
@@ -111,7 +111,7 @@ jobs:
           components: rustfmt, clippy
 
       - name: Cache Rust build artifacts
-        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
         with:
           shared-key: release-docs-${{ runner.os }}
           cache-on-failure: true
@@ -171,14 +171,14 @@ jobs:
           toolchain: nightly
 
       - name: Cache Rust build artifacts
-        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
         with:
           # Separate key: nightly toolchain produces a different artifact tree.
           shared-key: release-robustness-${{ runner.os }}-nightly
           cache-on-failure: true
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@41049aa56687c35e0afa74eed4f09cec4f9afabf # v2
+        uses: taiki-e/install-action@5bf6ce016fd2e72eefc647cbca1e4213f65955b8 # v2
         with:
           tool: cargo-nextest@0.9.137
           fallback: none
@@ -227,7 +227,7 @@ jobs:
       # rust-cache also caches ~/.cargo/bin, so cargo-audit and cargo-deny are
       # restored on subsequent runs without recompilation.
       - name: Cache Rust build artifacts
-        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
         with:
           shared-key: release-supply-chain-${{ runner.os }}
           cache-on-failure: true
@@ -235,26 +235,29 @@ jobs:
       # taiki-e/install-action downloads pre-built binaries — much faster than
       # compiling cargo-audit and cargo-deny from source.
       - name: Install cargo-audit and cargo-deny
-        uses: taiki-e/install-action@41049aa56687c35e0afa74eed4f09cec4f9afabf # v2
+        uses: taiki-e/install-action@5bf6ce016fd2e72eefc647cbca1e4213f65955b8 # v2
         with:
           tool: cargo-audit,cargo-deny
 
       - name: cargo audit (CVE / RUSTSEC advisory check)
         run: |
           # The lockfile retains optional libp2p DNS/mDNS packages although their
-          # features are disabled. Keep the approved exceptions constrained to
-          # inactive feature paths; see docs/security-advisory-exceptions.md.
+          # features are disabled. SPEX does not review the resolver stack, so
+          # the gate fails if either package enters the active feature graph.
           for package in libp2p-dns libp2p-mdns; do
             active_path="$(cargo tree --locked -e features -i "${package}" 2>/dev/null || true)"
             if [[ -n "${active_path}" ]]; then
-              echo "::error::${package} is active; its advisory exception is invalid."
+              echo "::error::${package} is active; the DNS/mDNS stack is outside the audited feature set."
               echo "${active_path}"
               exit 1
             fi
           done
-          cargo audit --ignore RUSTSEC-2026-0118 --ignore RUSTSEC-2026-0119
+          # Approved advisory exceptions live only in .cargo/audit.toml and are
+          # documented in docs/security-advisory-exceptions.md. No inline
+          # --ignore flags: a second list would drift from the reviewed one.
+          cargo audit
           cargo metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 --no-deps >/dev/null
-          cargo audit --file fuzz/Cargo.lock --ignore RUSTSEC-2026-0118 --ignore RUSTSEC-2026-0119
+          cargo audit --file fuzz/Cargo.lock
 
       - name: cargo deny check (licenses + bans + advisories + sources)
         run: cargo deny check

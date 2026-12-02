@@ -112,20 +112,21 @@ if ! sed -n '/^  create-github-release:/,$p' .github/workflows/release.yml | gre
   exit 1
 fi
 
-# libp2p-yamux 0.47 defaults to yamux 0.13, but any legacy configurator switches
-# execution to the retained yamux 0.12 compatibility backend.
+# SPEX audits only the default Yamux configuration. libp2p-yamux 0.48 no longer
+# ships the vulnerable yamux 0.12 backend, but the legacy configurator names stay
+# forbidden so a custom multiplexer configuration cannot enter without review.
 legacy_yamux_api="$(
   grep -RInE \
     'yamux::Config::(client|server)|set_(receive_window_size|max_buffer_size|max_num_streams|window_update_mode)' \
     crates --include='*.rs' || true
 )"
 if [[ -n "$legacy_yamux_api" ]]; then
-  echo "legacy yamux 0.12 configuration API is forbidden:" >&2
+  echo "legacy yamux configuration API is forbidden:" >&2
   echo "$legacy_yamux_api" >&2
   exit 1
 fi
 if ! grep -Rq 'libp2p::yamux::Config::default' crates --include='*.rs'; then
-  echo "SPEX must keep the audited yamux 0.13 default configuration path" >&2
+  echo "SPEX must keep the audited yamux default configuration path" >&2
   exit 1
 fi
 
