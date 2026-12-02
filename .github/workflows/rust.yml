@@ -24,10 +24,6 @@ jobs:
           - os: ubuntu-24.04
             toolchain: stable
             run_tests: true
-          # Beta: catches regressions before they land in stable.
-          - os: ubuntu-24.04
-            toolchain: beta
-            run_tests: false
           # macOS: cross-platform build smoke test.
           - os: macos-latest
             toolchain: stable
@@ -41,10 +37,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # "stable" in the matrix means the release pinned in rust-toolchain.toml,
+      # so a new compiler release cannot change CI results without a commit.
+      - name: Read pinned Rust toolchain
+        id: rust-pin
+        shell: bash
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
+
       - name: Install Rust toolchain (${{ matrix.toolchain }})
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
-          toolchain: ${{ matrix.toolchain }}
+          toolchain: ${{ steps.rust-pin.outputs.channel }}
+          components: rustfmt, clippy
 
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@f0d9c3887740aee45f6153b24b3a6b815192ec16 # v2
@@ -90,11 +94,16 @@ jobs:
         if: matrix.run_tests
         run: cargo test --workspace --locked --doc
 
-      - name: Test (all features)
+      # Only spex-core has a feature that changes compiled code (blake3_hash,
+      # confined to its hash module). Re-running the other crates with all
+      # features would repeat the default run on identical code. The workspace
+      # still compiles with all features in the Clippy and rustdoc gates, and
+      # the weekly critical-crate job runs core, mls and transport with them.
+      - name: Test (all features, spex-core)
         if: matrix.run_tests
         run: |
           set +e
-          cargo nextest run --workspace --locked --all-features --profile ci
+          cargo nextest run -p spex-core --locked --all-features --profile ci
           status=$?
           set -e
           if [[ -f target/nextest/ci/junit.xml ]]; then
@@ -102,9 +111,9 @@ jobs:
           fi
           exit "${status}"
 
-      - name: Doc tests (all features)
+      - name: Doc tests (all features, spex-core)
         if: matrix.run_tests
-        run: cargo test --workspace --locked --all-features --doc
+        run: cargo test -p spex-core --locked --all-features --doc
 
       - name: Upload test timing reports
         if: ${{ always() && matrix.run_tests }}

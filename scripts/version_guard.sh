@@ -10,10 +10,11 @@ set -euo pipefail
 # VERSION.md in the same pull request.
 #
 # Single exemption: a pull request authored by Dependabot whose code-level
-# changes are limited to Cargo.toml manifests. Dependabot cannot edit
-# VERSION.md, so without this exemption no dependency update can pass. The
-# exemption is deliberately narrow: the author must match exactly and any .rs
-# file or non-manifest .toml file still requires the bump.
+# changes are limited to Cargo.toml manifests and the root rust-toolchain.toml
+# pin. Dependabot cannot edit VERSION.md, so without this exemption no
+# dependency or toolchain update can pass. The exemption is deliberately
+# narrow: the author must match exactly and any .rs file or other .toml file
+# still requires the bump.
 
 readonly DEPENDABOT_LOGIN='dependabot[bot]'
 pr_author="${1:-}"
@@ -34,12 +35,12 @@ if printf '%s\n' "$changed" | grep -qx 'VERSION\.md'; then
   exit 0
 fi
 
-# Anything that is not a Cargo.toml manifest keeps the bump mandatory, even for
-# Dependabot.
-non_manifest_changed="$(printf '%s\n' "$code_changed" | grep -Ev '(^|/)Cargo\.toml$' || true)"
+# Anything that is not a Cargo.toml manifest or the root toolchain pin keeps
+# the bump mandatory, even for Dependabot.
+non_manifest_changed="$(printf '%s\n' "$code_changed" | grep -Ev '((^|/)Cargo\.toml|^rust-toolchain\.toml)$' || true)"
 
 if [[ "$pr_author" == "$DEPENDABOT_LOGIN" && -z "$non_manifest_changed" ]]; then
-  echo "version-guard: OK (Dependabot dependency-only update; manifests changed:)"
+  echo "version-guard: OK (Dependabot dependency-only update; files changed:)"
   printf '%s\n' "$code_changed"
   exit 0
 fi

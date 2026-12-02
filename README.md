@@ -117,7 +117,8 @@ cargo clippy --workspace --locked -- -D warnings
 - Crate versions in each `Cargo.toml` are authoritative for published Rust packages.
 - `VERSION.md` tracks SPEX protocol/repository release metadata.
 - `CHANGELOG.md` is the human-readable history of release changes.
-- Version bumps are validated on every PR by the [Version Guard workflow](.github/workflows/version-guard.yml). Dependabot PRs that change only `Cargo.toml` manifests are exempt.
+- Version bumps are validated on every PR by the [Version Guard workflow](.github/workflows/version-guard.yml). Dependabot PRs that change only `Cargo.toml` manifests or the toolchain pin are exempt.
+- The Rust release used by CI and local builds is pinned in [`rust-toolchain.toml`](rust-toolchain.toml).
 - To trigger a manual version bump and changelog update, use the [Auto Version Bump workflow](.github/workflows/auto-version.yml) via `workflow_dispatch`.
 
 ## License

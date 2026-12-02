@@ -19,7 +19,7 @@ Install the CI-pinned Nextest version once:
 cargo install cargo-nextest --version 0.9.137 --locked
 ```
 
-Run the same default and all-feature suites used by CI:
+Run the default and all-feature suites:
 
 ```bash
 cargo nextest run --workspace --locked --profile ci
@@ -27,6 +27,11 @@ cargo test --workspace --locked --doc
 cargo nextest run --workspace --locked --all-features --profile ci
 cargo test --workspace --locked --all-features --doc
 ```
+
+On every pull request CI runs the full default-feature suite and the
+all-feature suite for `spex-core`, the only crate whose compiled code changes
+with a feature (`blake3_hash`). The all-feature run of the critical crates
+(`spex-core`, `spex-mls`, `spex-transport`) runs weekly and on manual dispatch.
 
 To run a specific test file:
 
@@ -131,7 +136,9 @@ loopback-only and that an explicitly configured external listener is preserved.
 *   `scripts/version_guard_test.sh`: Fixed-input cases for `scripts/version_guard.sh`, including the negative cases that keep the Dependabot exemption limited to `Cargo.toml` manifests and to the exact `dependabot[bot]` author. Runs in the Version Guard job and in the negative gate.
 *   `scripts/release_gate_negative_test.sh`: Proves that the release gates reject a failing command and an expired advisory exception, and runs the version guard cases.
 
-Run them locally with `bash scripts/version_guard_test.sh` and `bash scripts/release_gate_negative_test.sh`.
+*   `scripts/ci_scripts_test.sh`: Fixed-input cases for `scripts/pinned_toolchain.sh` (floating channels such as `stable` are rejected) and `scripts/scheduled_report.sh` (failed runs and exceptions close to expiry are reported; a clean run stays silent). Runs in the negative gate.
+
+Run them locally with `bash scripts/version_guard_test.sh`, `bash scripts/ci_scripts_test.sh` and `bash scripts/release_gate_negative_test.sh`.
 
 ## Pending & Planned Tests
 

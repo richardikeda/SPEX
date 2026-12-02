@@ -3,6 +3,7 @@
     "strict": true,
     "contexts": [
       "CI Umbrella",
+      "CI Gate",
       "Release Readiness / Critical release tests (core, mls, transport)",
       "Version Guard / version-bump-required"
     ]

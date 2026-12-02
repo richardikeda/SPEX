@@ -11,13 +11,13 @@ keywords = ["protocol", "security", "mls", "group-messaging", "cryptography"]
 categories = ["cryptography", "network-programming"]
 
 [dependencies]
-mls-rs = { version = "0.56", default-features = false, features = [
+mls-rs = { version = "0.58", default-features = false, features = [
   "fast_serialize",
   "rfc_compliant",
   "std",
   "tree_index",
 ] }
-mls-rs-crypto-rustcrypto = "0.22"
+mls-rs-crypto-rustcrypto = "0.24"
 spex-core = { version = "0.1.1", path = "../../spex-core" }
 chacha20poly1305 = "0.10"
 

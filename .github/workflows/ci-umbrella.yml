@@ -155,3 +155,53 @@ jobs:
           fi
 
           echo "CI Gate: all jobs passed or were skipped (docs-only change)."
+
+  # Nobody watches the weekly run, so a failure or an advisory exception close
+  # to expiry opens (or updates) a tracking issue. Runs only on the schedule and
+  # is the only job in this workflow allowed to write issues.
+  scheduled-report:
+    name: Scheduled run report
+    runs-on: ubuntu-24.04
+    needs: [ci-gate]
+    if: always() && github.event_name == 'schedule'
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build report
+        id: report
+        shell: bash
+        env:
+          GATE_RESULT: ${{ needs.ci-gate.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # 14 days: the run is weekly, so every exception is announced at
+          # least one full week before it expires.
+          bash scripts/scheduled_report.sh "${GATE_RESULT}" \
+            docs/security-advisory-exceptions.md "$(date -u +%F)" 14 "${RUN_URL}" > report.md
+          if [[ -s report.md ]]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            cat report.md
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing to report."
+          fi
+
+      - name: Open or update tracking issue
+        if: steps.report.outputs.needed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: "Weekly CI report: action needed"
+        run: |
+          # One open issue at a time: later reports are added as comments.
+          existing="$(gh issue list --state open --search "in:title \"${ISSUE_TITLE}\"" \
+            --json number,title --jq "[.[] | select(.title == \"${ISSUE_TITLE}\")][0].number // empty")"
+          if [[ -n "${existing}" ]]; then
+            gh issue comment "${existing}" --body-file report.md
+          else
+            gh issue create --title "${ISSUE_TITLE}" --body-file report.md --label ci --label automated
+          fi

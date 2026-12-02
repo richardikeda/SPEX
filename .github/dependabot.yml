@@ -5,6 +5,7 @@
 # - Cargo: weekly. Patch releases of non-cryptographic crates share one PR.
 #   Every other update gets its own PR, so one breaking bump cannot hold the
 #   rest back, and every cryptographic or protocol crate is reviewed alone.
+# - rust-toolchain: weekly check of the pinned compiler release.
 # - github-actions: weekly, one grouped PR.
 
 version: 2
@@ -51,6 +52,24 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     # Reviewers inherit CODEOWNERS; no explicit override needed.
+
+  # ── Rust toolchain pin (rust-toolchain.toml) ────────────────────────────────
+  # A new Rust release arrives as a pull request, so new compiler and Clippy
+  # lints are seen in that pull request instead of breaking main.
+  - package-ecosystem: "rust-toolchain"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 1
+    labels:
+      - "dependencies"
+      - "automated"
+      - "ci"
+    commit-message:
+      prefix: "chore(ci)"
 
   # ── GitHub Actions ──────────────────────────────────────────────────────────
   - package-ecosystem: "github-actions"

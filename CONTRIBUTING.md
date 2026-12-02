@@ -58,7 +58,9 @@ Contributions that weaken security guarantees are not accepted.
 
 ### Requirements
 
-- stable Rust toolchain
+- `rustup`. The exact Rust release is pinned in `rust-toolchain.toml`; install
+  it with `rustup toolchain install` from the repository root. CI uses the same
+  release, so local and CI lint results match.
 - cargo
 
 ### Build & Test
