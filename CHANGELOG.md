@@ -24,6 +24,12 @@ https://semver.org/
 
 ### CI and maintenance
 
+- Reduced the per-pull-request CI. The Ubuntu beta row is removed. The
+  all-features test run covers `spex-core` only, the one crate whose compiled
+  code changes with a feature, instead of repeating the whole workspace on
+  identical code. The critical-crate job moved to the weekly and manual runs.
+  The full default-feature suite, Clippy and rustdoc with all features, and
+  the macOS and Windows builds still run on every pull request.
 - Pinned the Rust release in `rust-toolchain.toml` (1.100.1). Every workflow
   installs that exact release instead of floating `stable`, so a new compiler
   or Clippy lint can no longer break `main` without a commit. The beta row

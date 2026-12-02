@@ -244,7 +244,9 @@ Atualização (versão 1.0.35): o toolchain do CI foi fixado em
 issue quando falha ou quando uma exceção vence em até 14 dias (problema 3), e
 as janelas de exceção foram documentadas (30 dias para vulnerabilidade, 90 para
 aviso de crate sem manutenção). O MSRV e `[workspace.dependencies]` da demanda
-6 continuam pendentes.
+6 continuam pendentes. O CI por PR foi reduzido: a linha beta do Ubuntu saiu, a
+rodada `--all-features` passou a cobrir só o `spex-core` e o job de testes
+críticos ficou na execução semanal.
 
 ## 8. Ações que só o mantenedor pode fazer
 

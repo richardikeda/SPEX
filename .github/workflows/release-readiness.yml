@@ -23,8 +23,12 @@ env:
   RUST_BACKTRACE: 1
 
 jobs:
-  # ── Gate 1: critical security-sensitive crates ──────────────────────────────
+  # ── Gate 1: critical security-sensitive crates (manual / weekly only) ───────
+  # Every pull request already runs these crates in the Rust CI job. This job
+  # adds the isolated per-crate build with all features, which is enough to run
+  # weekly and before a release.
   release-critical-tests:
+    if: inputs.run_extended
     name: Critical release tests (core, mls, transport)
     runs-on: ubuntu-24.04
     timeout-minutes: 45

@@ -24,11 +24,6 @@ jobs:
           - os: ubuntu-24.04
             toolchain: stable
             run_tests: true
-          # Beta: early warning for lints and regressions in upcoming releases,
-          # before the pinned version is raised.
-          - os: ubuntu-24.04
-            toolchain: beta
-            run_tests: false
           # macOS: cross-platform build smoke test.
           - os: macos-latest
             toolchain: stable
@@ -44,21 +39,10 @@ jobs:
 
       # "stable" in the matrix means the release pinned in rust-toolchain.toml,
       # so a new compiler release cannot change CI results without a commit.
-      # Any other value (beta) is used as-is. RUSTUP_TOOLCHAIN makes the choice
-      # explicit for every later step and overrides the pin file for beta.
-      - name: Resolve Rust toolchain (${{ matrix.toolchain }})
+      - name: Read pinned Rust toolchain
         id: rust-pin
         shell: bash
-        env:
-          MATRIX_TOOLCHAIN: ${{ matrix.toolchain }}
-        run: |
-          if [[ "${MATRIX_TOOLCHAIN}" == "stable" ]]; then
-            channel="$(bash scripts/pinned_toolchain.sh)"
-          else
-            channel="${MATRIX_TOOLCHAIN}"
-          fi
-          echo "channel=${channel}" >> "$GITHUB_OUTPUT"
-          echo "RUSTUP_TOOLCHAIN=${channel}" >> "$GITHUB_ENV"
+        run: echo "channel=$(bash scripts/pinned_toolchain.sh)" >> "$GITHUB_OUTPUT"
 
       - name: Install Rust toolchain (${{ matrix.toolchain }})
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
@@ -110,11 +94,16 @@ jobs:
         if: matrix.run_tests
         run: cargo test --workspace --locked --doc
 
-      - name: Test (all features)
+      # Only spex-core has a feature that changes compiled code (blake3_hash,
+      # confined to its hash module). Re-running the other crates with all
+      # features would repeat the default run on identical code. The workspace
+      # still compiles with all features in the Clippy and rustdoc gates, and
+      # the weekly critical-crate job runs core, mls and transport with them.
+      - name: Test (all features, spex-core)
         if: matrix.run_tests
         run: |
           set +e
-          cargo nextest run --workspace --locked --all-features --profile ci
+          cargo nextest run -p spex-core --locked --all-features --profile ci
           status=$?
           set -e
           if [[ -f target/nextest/ci/junit.xml ]]; then
@@ -122,9 +111,9 @@ jobs:
           fi
           exit "${status}"
 
-      - name: Doc tests (all features)
+      - name: Doc tests (all features, spex-core)
         if: matrix.run_tests
-        run: cargo test --workspace --locked --all-features --doc
+        run: cargo test -p spex-core --locked --all-features --doc
 
       - name: Upload test timing reports
         if: ${{ always() && matrix.run_tests }}

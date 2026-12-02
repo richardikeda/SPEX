@@ -19,7 +19,7 @@ Install the CI-pinned Nextest version once:
 cargo install cargo-nextest --version 0.9.137 --locked
 ```
 
-Run the same default and all-feature suites used by CI:
+Run the default and all-feature suites:
 
 ```bash
 cargo nextest run --workspace --locked --profile ci
@@ -27,6 +27,11 @@ cargo test --workspace --locked --doc
 cargo nextest run --workspace --locked --all-features --profile ci
 cargo test --workspace --locked --all-features --doc
 ```
+
+On every pull request CI runs the full default-feature suite and the
+all-feature suite for `spex-core`, the only crate whose compiled code changes
+with a feature (`blake3_hash`). The all-feature run of the critical crates
+(`spex-core`, `spex-mls`, `spex-transport`) runs weekly and on manual dispatch.
 
 To run a specific test file:
 
